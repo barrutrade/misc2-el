@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="es" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diagnóstico de madurez MISC2-EL</title>
+<style>
+:root{
+  --bg:#F4F6F8; --surface:#FFFFFF; --sunk:#EBEFF3; --ink:#15202B; --muted:#5A6676; --line:#D8DEE5;
+  --accent:#1E5AA0; --accent-soft:#DCE7F5; --warn:#9A5B00; --warn-soft:#FBEFD9;
+  --l0:#B3412D; --l1:#B97F0E; --l2:#24788A; --l3:#2B7A4B;
+  --display:"Inter","Arial Narrow",system-ui,sans-serif;
+  --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"DejaVu Sans Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--body);padding-left:16px;padding-right:16px;padding-block:24px 48px;margin:0}
+.wrap{max-width:1240px;margin:0 auto;display:grid;gap:28px}
+header{display:grid;gap:10px;max-width:76ch}
+.eyebrow{font:500 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{font:700 clamp(28px,4vw,40px)/1.05 var(--display);margin:0;text-wrap:balance;letter-spacing:-.01em}
+h2{font:600 22px/1.15 var(--display);margin:0;text-wrap:balance}
+h3{font:600 15px/1.3 var(--body);margin:0}
+p{margin:0}
+.lead{color:var(--muted);max-width:72ch}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:500 13px/1 var(--body);padding:9px 14px;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.status{font-size:13px;color:var(--muted)}
+.scale{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted)}
+.scale span{display:inline-flex;align-items:center;gap:6px}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.d0{background:var(--l0)}.d1{background:var(--l1)}.d2{background:var(--l2)}.d3{background:var(--l3)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:28px;align-items:start}
+main{display:grid;gap:32px;min-width:0}
+section.block{display:grid;gap:14px}
+.block-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;border-bottom:2px solid var(--ink);padding-bottom:8px}
+.block-head .code{font:500 13px var(--mono);color:var(--accent)}
+.block-head .score{margin-left:auto;font:500 13px var(--mono);color:var(--muted);font-variant-numeric:tabular-nums}
+.block-desc{color:var(--muted);font-size:14px;max-width:72ch}
+fieldset{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:16px;margin:0;display:grid;gap:12px;min-width:0;align-content:start}
+legend{padding:0;float:left;width:100%;display:grid;gap:6px}
+legend+*{clear:both}
+.q-title{display:flex;gap:10px;align-items:baseline}
+.q-id{font:500 12px var(--mono);color:var(--muted);flex:none}
+.meta{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:400 11.5px/1 var(--mono);padding:4px 7px;border-radius:4px;background:var(--sunk);color:var(--muted)}
+.chip.obs{background:var(--accent-soft);color:var(--accent);font-weight:500}
+.chip.ig1{background:var(--ink);color:var(--surface);font-weight:500}
+.opts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.opt{position:relative}
+.opt input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.opt span{display:grid;gap:4px;height:100%;padding:10px;border:1px solid var(--line);border-radius:6px;font-size:13px;line-height:1.4;color:var(--muted);background:var(--bg)}
+.opt b{font:600 12px var(--mono);color:var(--ink)}
+.opt input:checked+span{color:var(--ink);background:var(--surface);border-color:currentColor;box-shadow:inset 0 0 0 1px currentColor}
+.opt[data-v="0"] input:checked+span{color:var(--l0)}
+.opt[data-v="1"] input:checked+span{color:var(--l1)}
+.opt[data-v="2"] input:checked+span{color:var(--l2)}
+.opt[data-v="3"] input:checked+span{color:var(--l3)}
+.opt input:checked+span em{color:var(--ink)}
+.opt em{font-style:normal}
+.svc{font-size:12.5px;color:var(--muted)}
+.svc code{font-family:var(--mono);color:var(--ink)}
+.cap-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.cap-grid fieldset{gap:8px}
+.cap-grid label{display:flex;gap:8px;align-items:flex-start;font-size:14px;cursor:pointer}
+.cap-grid input{margin-top:3px;accent-color:var(--accent)}
+.cap-grid .hint{font-size:12.5px;color:var(--muted)}
+.summary{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px;display:grid;gap:16px;min-width:0}
+.summary h2{font-size:18px}
+.big{display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap}
+.big .num{font:700 44px/1 var(--display);font-variant-numeric:tabular-nums}
+.big .lvl{display:grid;gap:2px}
+.big .lvl strong{font:600 16px var(--display)}
+.big .lvl small{color:var(--muted);font-size:12.5px}
+.radar{width:100%;max-width:340px;justify-self:center;aspect-ratio:1}
+.radar text{font-family:var(--mono);font-size:11px;fill:var(--muted)}
+.radar .axis-lbl{fill:var(--ink);font-weight:500}
+table.fn{width:100%;border-collapse:collapse;font-size:13px}
+table.fn th{font:500 11px var(--mono);color:var(--muted);text-align:left;padding:0 0 4px;border-bottom:1px solid var(--line)}
+table.fn th:not(:first-child),table.fn td:not(:first-child){text-align:right}
+table.fn td{padding:5px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+table.fn td.m{font-family:var(--mono)}
+table.fn td.avg{font-family:var(--mono);color:var(--muted)}
+.pill{display:inline-block;font:600 11.5px/1 var(--mono);padding:3px 6px;border-radius:4px;color:var(--surface)}
+.bar{height:6px;border-radius:3px;background:var(--sunk);overflow:hidden;width:60px;display:inline-block;vertical-align:middle;margin-left:6px}
+.bar i{display:block;height:100%;background:var(--accent)}
+.profile{background:var(--sunk);border-radius:8px;padding:12px;display:grid;gap:6px;font-size:13.5px}
+.profile strong{font:600 15px var(--display)}
+.profile dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 10px;margin:0}
+.profile dt{font-weight:600;color:var(--ink)}
+.profile dd{margin:0;color:var(--ink)}
+.profile dd small{display:block;color:var(--muted);font-size:12.5px}
+.warnbox{background:var(--warn-soft);color:var(--warn);border-radius:6px;padding:8px 10px;font-size:13px}
+.gaps{display:grid;gap:0;margin:0;padding:0;list-style:none;counter-reset:g}
+.gaps li{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:2px 10px;font-size:13px;padding:8px 0;border-top:1px solid var(--line)}
+.gaps li.ordered::before{counter-increment:g;content:counter(g);font:500 12px var(--mono);color:var(--muted);grid-row:span 2;min-width:1.6em}
+.gaps .sev{width:4px;border-radius:2px;grid-row:span 2}
+.gaps .g-q{font-weight:500}
+.gaps .g-s{color:var(--muted);font-size:12.5px;grid-column:3}
+.gaps .g-s code{font-family:var(--mono);color:var(--accent)}
+.note{font-size:12.5px;color:var(--muted)}
+.rules{display:grid;gap:4px;font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px}
+.rules b{font-family:var(--mono);color:var(--ink);font-weight:500}
+.val{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 12px;align-items:center;border-top:1px dashed var(--line);padding-top:10px;font-size:13px}
+.val label.vchk{display:flex;gap:6px;align-items:center;font-weight:500;cursor:pointer;white-space:nowrap}
+.val input[type=checkbox]{accent-color:var(--l3);width:16px;height:16px}
+.val input[type=text]{font:13px var(--body);padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);width:100%;min-width:0}
+.val .vwarn{grid-column:1/-1;color:var(--warn);font-size:12.5px}
+fieldset.validated{border-color:var(--l3);box-shadow:inset 3px 0 0 var(--l3)}
+.vstate{font-size:13px;padding:8px 10px;border-radius:6px;background:var(--warn-soft);color:var(--warn)}
+.vstate.done{background:#DDEFE3;color:var(--l3)}
+@media (max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}.opts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+footer{color:var(--muted);font-size:13px;max-width:76ch;display:grid;gap:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">TFM · MISC2-EL · Anexo A · Fase 1 (Diagnóstico)</div>
+    <h1>Diagnóstico de madurez de una entidad local</h1>
+    <p class="lead">Cuestionario de la fase 1 de la MISC2-EL: 35 preguntas de madurez, agrupadas por las seis funciones de NIST CSF 2.0, y 6 de capacidad. Cada pregunta indica su subcategoría CSF, su salvaguarda CIS (con la marca <span class="chip ig1">IG1</span> si pertenece al grupo de higiene esencial), la medida del ENS a título informativo y el servicio del catálogo (Anexo C) que la mejora. El resultado se calcula con las reglas D1 a D4 del apartado 5.3; una pregunta de madurez sin responder cuenta como 0. Está precargado con un <strong>ejemplo ficticio</strong>: un municipio de 1.200 habitantes con soporte de una empresa informática externa.</p>
+    <div class="scale" aria-label="Escala de respuesta (Tabla 13)">
+      <span><i class="dot d0"></i>0 · No existe (MIL0)</span>
+      <span><i class="dot d1"></i>1 · Iniciado o informal (MIL1)</span>
+      <span><i class="dot d2"></i>2 · Implantado y documentado (MIL2)</span>
+      <span><i class="dot d3"></i>3 · Gestionado y verificado (MIL3)</span>
+      <span><span class="chip obs">Observable</span> lo puede aportar la entidad supramunicipal con datos de sus servicios</span>
+    </div>
+    <div class="toolbar">
+      <button type="button" id="btn-example">Cargar el ejemplo</button>
+      <button type="button" id="btn-clear">Vaciar respuestas</button>
+      <button type="button" id="btn-copy">Copiar resultado</button>
+      <button type="button" id="btn-export">Descargar respuestas</button>
+      <button type="button" id="btn-import">Cargar respuestas</button>
+      <input type="file" id="file-import" accept="application/json,.json" hidden>
+      <span class="status" id="status" role="status"></span>
+    </div>
+  </header>
+
+  <div class="layout">
+    <main id="form"></main>
+    <aside class="summary" id="summary" aria-label="Resultado provisional de la autoevaluación">
+      <div><h2 id="res-title">Resultado provisional</h2><p id="res-sub" style="margin:4px 0 0;font-size:13px;color:var(--muted)">Autoevaluación de la entidad. El diagnóstico se obtiene al validar las respuestas con la entidad supramunicipal (apartado 5.3, Anexo B).</p></div>
+      <div class="vstate" id="vstate"></div>
+      <div class="profile" id="profile"></div>
+      <div class="big">
+        <div class="num" id="gapcount">–</div>
+        <div class="lvl"><strong id="target-lbl">Brechas</strong><small id="target-ref"></small></div>
+      </div>
+      <svg class="radar" id="radar" viewBox="0 0 340 340" role="img" aria-label="Nivel por función y objetivo"></svg>
+      <table class="fn" id="fn-table"></table>
+      <div id="box-gaps0">
+        <h3>Fase 0 · Gobierno</h3>
+        <ul class="gaps" id="gaps0"></ul>
+      </div>
+      <div id="box-gaps">
+        <h3>Brechas en orden de prioridad (D3)</h3>
+        <ul class="gaps" id="gaps"></ul>
+      </div>
+      <div class="rules">
+        <span><b>D1</b> Nivel de la función: la respuesta más baja de sus preguntas (una pregunta sin responder cuenta como 0), con el % de preguntas que ya superan ese nivel. La media se muestra solo como contraste.</span>
+        <span><b>D2</b> Objetivo según la categoría ENS: básica → MIL1, media → MIL2, alta → MIL3. Cada pregunta por debajo es una brecha.</span>
+        <span><b>D3</b> Orden: 1) salvaguardas CIS IG1; 2) mayor distancia al objetivo; 3) Recuperar y Proteger. Política y roles se abordan en la fase 0.</span>
+        <span><b>D4</b> Perfil según el personal TIC; aviso si el soporte lo presta una empresa externa. <b>A5</b> Red provincial y adhesión al COCS-EELL.</span>
+      </div>
+    </aside>
+  </div>
+
+  <footer>
+    <span>Versión 0.5 · 35 preguntas de madurez y 6 de capacidad. Los códigos de servicio (S-xx-nn) remiten al catálogo y las fichas del Anexo C; entre paréntesis, el servicio equivalente del COCS-EELL cuando existe.</span>
+    <span>Los resultados pertenecen a la entidad local; la entidad supramunicipal los trata de forma confidencial (requisito R08). Las respuestas, las marcas de validación y las evidencias solo se guardan en este navegador; para validar en otro equipo, use «Descargar respuestas» y «Cargar respuestas».</span>
+  </footer>
+</div>
+
+<script>
+const FUNCS = [
+  {id:'GV', name:'Gobernar', desc:'Política, roles, riesgos, cumplimiento y proveedores.'},
+  {id:'ID', name:'Identificar', desc:'Inventario de activos, criticidad, vulnerabilidades e inteligencia.'},
+  {id:'PR', name:'Proteger', desc:'Bastionado, parches, puesto, identidad, perímetro y personas.'},
+  {id:'DE', name:'Detectar', desc:'Registros, monitorización y vigilancia.'},
+  {id:'RS', name:'Responder', desc:'Gestión, escalado, notificación y contención de incidentes.'},
+  {id:'RC', name:'Recuperar', desc:'Copias, restauración, continuidad y comunicación.'}
+];
+const SVC = {
+ 'S-GV-01':['Modelo de política y normativa de seguridad',''],
+ 'S-GV-02':['Análisis de riesgos asistido (PILAR)',''],
+ 'S-GV-03':['Pliegos y cláusulas de seguridad tipo','ASE.2'],
+ 'S-GV-04':['Adecuación y conformidad con el ENS','ASE.1'],
+ 'S-ID-01':['Inventario de activos',''],
+ 'S-ID-02':['Análisis de vulnerabilidades','PRE.1'],
+ 'S-ID-03':['Auditorías y pruebas de seguridad: caja negra, gris y blanca','PRE.2–PRE.5'],
+ 'S-PR-01':['Bastionado y verificación de configuración','PRE.8'],
+ 'S-PR-02':['Gestión de parches','PRE.8'],
+ 'S-PR-03':['EDR gestionado','DET.1'],
+ 'S-PR-04':['Identidad y autenticación multifactor',''],
+ 'S-PR-05':['Gestión de privilegios',''],
+ 'S-PR-06':['Perímetro gestionado','PRO.1, PRO.4'],
+ 'S-PR-07':['Correo y navegación limpios','PRO.2, PRO.3'],
+ 'S-PR-08':['Concienciación y phishing simulado','PRE.7'],
+ 'S-DE-01':['Gestión centralizada de registros','DET.2'],
+ 'S-DE-02':['SOC y SIEM compartidos','DET.2–DET.4'],
+ 'S-DE-03':['Vigilancia digital','PRE.6'],
+ 'S-DE-04':['Avisos e inteligencia de amenazas',''],
+ 'S-RS-01':['Gestión de incidentes y playbooks','DET.3, RES.1'],
+ 'S-RS-02':['Respuesta y análisis forense','RES.1, RES.3, RES.4'],
+ 'S-RC-01':['Copias de seguridad gestionadas',''],
+ 'S-RC-02':['Plan de continuidad tipo',''],
+ 'S-RC-03':['Gestión de crisis y comunicación','RES.2']
+};
+const IG1 = new Set(['1.1','1.2','2.1','2.2','2.3','3.1','3.2','3.3','3.4','3.5','3.6','4.1','4.2','4.3','4.4','4.5','4.6','4.7','5.1','5.2','5.3','5.4','6.1','6.2','6.3','6.4','6.5','7.1','7.2','7.3','7.4','8.1','8.2','8.3','9.1','9.2','10.1','10.2','10.3','11.1','11.2','11.3','11.4','12.1','14.1','14.2','14.3','14.4','14.5','14.6','14.7','14.8','15.1','17.1','17.2','17.3']);
+const Q = [
+ {id:'GV1',f:'GV',q:'¿La entidad tiene una política de seguridad aprobada por su órgano de gobierno?',csf:'GV.PO-01',ens:'org.1',cis:'—',svc:'S-GV-01',f0:true,
+  l:['No existe.','Hay un borrador o una política genérica sin aprobar.','Aprobada formalmente por la entidad (propia o adaptada del modelo de la entidad supramunicipal).','Aprobada, difundida al personal y revisada en los dos últimos años.']},
+ {id:'GV2',f:'GV',q:'¿Están designados los roles de seguridad (responsable de la información, del servicio, de seguridad y del sistema)?',csf:'GV.RR-02',ens:'Art. 13',cis:'—',svc:'S-GV-01',f0:true,
+  l:['Nadie tiene asignada la seguridad.','Alguien se ocupa de forma informal.','Roles designados formalmente.','Roles ejercidos, con separación entre responsable de seguridad y de sistema.']},
+ {id:'GV3',f:'GV',q:'¿Se ha realizado un análisis de riesgos de los sistemas?',csf:'GV.RM-02',ens:'op.pl.1',cis:'—',svc:'S-GV-02',
+  l:['Nunca.','Valoración informal, sin método.','Análisis con metodología (MAGERIT/PILAR) en los últimos tres años.','Análisis vigente que orienta un plan de tratamiento aprobado.']},
+ {id:'GV4',f:'GV',q:'¿Los sistemas están categorizados según el ENS y se conoce su grado de cumplimiento?',csf:'GV.OC-03',ens:'Anexo I · art. 38',cis:'—',svc:'S-GV-04',
+  l:['No se ha categorizado ningún sistema.','Categorización informal o parcial.','Sistemas categorizados y declaración de aplicabilidad elaborada.','Conformidad declarada o certificada (autoevaluación o auditoría).']},
+ {id:'GV5',f:'GV',q:'¿Los contratos con proveedores TIC incluyen requisitos de seguridad?',csf:'GV.SC-05',ens:'op.ext.1',cis:'15.1',svc:'S-GV-03',
+  l:['Ninguno.','Algún contrato, sin criterio común.','Cláusulas de seguridad y conformidad ENS en los contratos relevantes.','Cláusulas exigidas y verificadas durante la ejecución.']},
+ {id:'GV6',f:'GV',q:'¿Se informa anualmente del estado de la seguridad (INES) y se usa para mejorar?',csf:'GV.OV-01',ens:'Art. 32',cis:'—',svc:'S-GV-04',
+  l:['No se informa.','Se informa de forma parcial o irregular.','Se informa cada año en INES.','Los resultados alimentan un plan de mejora aprobado.']},
+
+ {id:'ID1',f:'ID',q:'¿Existe un inventario actualizado de equipos y servidores?',csf:'ID.AM-01',ens:'op.exp.1',cis:'1.1',obs:true,svc:'S-ID-01',
+  l:['No existe.','Lista manual parcial o desactualizada.','Inventario completo, actualizado al menos anualmente.','Inventario automático, conciliado con la red y el EDR.']},
+ {id:'ID2',f:'ID',q:'¿Existe un inventario de aplicaciones y servicios, incluidos los de proveedores y en la nube?',csf:'ID.AM-02 · ID.AM-04',ens:'op.exp.1',cis:'2.1',svc:'S-ID-01',
+  l:['No existe.','Se conocen las aplicaciones principales, sin registro.','Inventario documentado con responsable y proveedor.','Inventario mantenido y vinculado a los contratos.']},
+ {id:'ID3',f:'ID',q:'¿Se sabe qué servicios y datos son críticos (atención ciudadana, padrón, nóminas, datos personales)?',csf:'ID.AM-05',ens:'Anexo I',cis:'3.1',svc:'S-GV-02',
+  l:['No se ha valorado.','Se intuye, sin documentar.','Activos y servicios valorados por criticidad.','La criticidad se usa para priorizar parches, copias y monitorización.']},
+ {id:'ID4',f:'ID',q:'¿Se analizan periódicamente las vulnerabilidades de los sistemas expuestos a internet?',csf:'ID.RA-01',ens:'op.exp.4',cis:'7.1',obs:true,svc:'S-ID-02',
+  l:['Nunca.','Puntualmente, sin periodicidad.','Escaneo periódico con informe.','Escaneo continuo, priorizado por riesgo y con seguimiento de la corrección.']},
+ {id:'ID5',f:'ID',q:'¿Se realizan auditorías o pruebas de seguridad (caja negra, gris o blanca, análisis de código)?',csf:'ID.IM-02',ens:'Art. 31',cis:'—',svc:'S-ID-03',
+  l:['Nunca.','Alguna revisión puntual.','Auditoría o prueba de seguridad (caja negra, gris o blanca) en los dos últimos años.','Programa anual de pruebas con corrección verificada de los hallazgos.']},
+ {id:'ID6',f:'ID',q:'¿La entidad recibe avisos de amenazas y vulnerabilidades (CCN-CERT, CERT autonómico, entidad supramunicipal)?',csf:'ID.RA-02',ens:'op.mon.3',cis:'—',obs:true,svc:'S-DE-04',
+  l:['No recibe ninguno.','Los recibe alguien, sin seguimiento.','Los recibe un responsable que actúa sobre ellos.','Integrados en la detección a través del SOC.']},
+
+ {id:'PR1',f:'PR',q:'¿Los equipos y servidores se configuran con una configuración segura de referencia (bastionado)?',csf:'PR.PS-01',ens:'op.exp.2 · op.exp.3',cis:'4.1',obs:true,svc:'S-PR-01',
+  l:['Configuración de fábrica.','Ajustes puntuales, sin referencia.','Configuración de referencia (CCN-STIC o CIS) aplicada.','Aplicada de forma automática y verificada periódicamente.']},
+ {id:'PR2',f:'PR',q:'¿Se aplican las actualizaciones de seguridad de sistemas y aplicaciones?',csf:'PR.PS-02',ens:'op.exp.4',cis:'7.3',obs:true,svc:'S-PR-02',
+  l:['Sin control; hay sistemas sin soporte.','Cuando alguien se acuerda.','Proceso periódico con plazos definidos.','Automatizado, con seguimiento y excepciones justificadas.']},
+ {id:'PR3',f:'PR',q:'¿Los equipos tienen protección frente a código dañino (antivirus o EDR)?',csf:'PR.PS-05',ens:'op.exp.6',cis:'10.1',obs:true,svc:'S-PR-03',
+  l:['Ninguna o caducada.','Antivirus tradicional en parte de los equipos.','EDR en todos los equipos y servidores.','EDR con alertas monitorizadas por un SOC.']},
+ {id:'PR4',f:'PR',q:'¿Se usa autenticación multifactor en accesos remotos, cuentas de administración y servicios expuestos?',csf:'PR.AA-03',ens:'op.acc.6',cis:'6.3–6.5',obs:true,svc:'S-PR-04',
+  l:['Solo contraseña.','En algún servicio.','En accesos remotos y cuentas de administración.','En todos los accesos sensibles, con política revisada.']},
+ {id:'PR5',f:'PR',q:'¿Se controlan las cuentas con privilegios de administración?',csf:'PR.AA-05',ens:'op.acc.4',cis:'5.4',svc:'S-PR-05',
+  l:['Los usuarios son administradores de sus equipos.','Se limita de forma parcial.','Cuentas de administración separadas y mínimo privilegio.','Privilegios revisados periódicamente y contraseñas locales únicas por equipo.']},
+ {id:'PR6',f:'PR',q:'¿La red de la entidad está protegida por un perímetro gestionado y segmentado?',csf:'PR.IR-01',ens:'mp.com.1 · mp.com.4',cis:'12.1',obs:true,svc:'S-PR-06',
+  l:['Router del operador sin gestión.','Cortafuegos básico sin mantenimiento.','Cortafuegos gestionado o conexión a la red provincial.','Perímetro gestionado, segmentación interna y WAF en los servicios publicados.']},
+ {id:'PR7',f:'PR',q:'¿El correo y la navegación están filtrados frente a phishing y sitios maliciosos?',csf:'PR.PS-05',ens:'mp.s.1 · mp.s.3',cis:'9.2–9.3',obs:true,svc:'S-PR-07',
+  l:['Sin filtrado.','Filtrado básico del proveedor de correo.','Filtrado avanzado de correo y navegación.','Filtrado avanzado con registro e integración en el SOC.']},
+ {id:'PR8',f:'PR',q:'¿El personal recibe concienciación en ciberseguridad?',csf:'PR.AT-01',ens:'mp.per.3 · mp.per.4',cis:'14.1',svc:'S-PR-08',
+  l:['Nunca.','Alguna charla puntual.','Formación anual para todo el personal.','Programa continuo con simulaciones de phishing y medición.']},
+
+ {id:'DE1',f:'DE',q:'¿Se registra y conserva la actividad de sistemas y accesos (logs)?',csf:'PR.PS-04',ens:'op.exp.8',cis:'8.2',obs:true,svc:'S-DE-01',
+  l:['No se conservan.','Solo los locales de cada equipo.','Registros centralizados con conservación definida.','Centralizados, protegidos frente a alteración y revisados.']},
+ {id:'DE2',f:'DE',q:'¿Alguien vigila las alertas de seguridad de forma continua (SOC)?',csf:'DE.CM-01 · DE.AE-02',ens:'op.mon.1 · op.mon.3',cis:'—',obs:true,svc:'S-DE-02',
+  l:['Nadie.','Se revisan cuando hay un problema.','Monitorización por un SOC en horario laboral.','SOC 24x7 con casos de uso definidos.']},
+ {id:'DE3',f:'DE',q:'¿Qué parte de los sistemas está cubierta por la monitorización?',csf:'DE.CM-09',ens:'op.mon.1',cis:'—',obs:true,svc:'S-DE-02',
+  l:['Ninguna.','Solo el perímetro o solo los equipos.','Perímetro, equipos y servidores principales.','También directorio, servicios en la nube y aplicaciones críticas.']},
+ {id:'DE4',f:'DE',q:'¿Se vigilan las suplantaciones de la entidad y las credenciales filtradas?',csf:'DE.CM-06 · DE.AE-07',ens:'op.mon.3',cis:'—',obs:true,svc:'S-DE-03',
+  l:['No.','Solo cuando alguien lo detecta.','Vigilancia periódica con avisos.','Vigilancia continua con retirada de sitios fraudulentos.']},
+ {id:'DE5',f:'DE',q:'¿Se realiza búsqueda proactiva de amenazas (threat hunting)?',csf:'DE.AE-02',ens:'op.mon.3',cis:'—',obs:true,svc:'S-DE-02',
+  l:['No.','Excepcionalmente, tras un incidente.','Campañas periódicas sobre la telemetría del EDR.','Programa continuo basado en hipótesis e inteligencia.']},
+
+ {id:'RS1',f:'RS',q:'¿Existe un procedimiento de gestión de incidentes?',csf:'RS.MA-01',ens:'op.exp.7',cis:'17.3',svc:'S-RS-01',
+  l:['No.','Se improvisa en cada caso.','Procedimiento documentado y conocido.','Procedimiento con playbooks por tipo de incidente y revisado.']},
+ {id:'RS2',f:'RS',q:'¿Está definido quién decide, quién actúa y a quién se escala un incidente?',csf:'RS.MA-04',ens:'op.exp.7',cis:'17.1–17.2',svc:'S-RS-01',
+  l:['No está definido.','Se sabe de forma informal.','Contactos y escalado documentados (entidad, prestadores y CERT competente).','Escalado probado, con suplentes y disponibilidad fuera de horario.']},
+ {id:'RS3',f:'RS',q:'¿Se notifican los incidentes al CCN-CERT o al CERT autonómico cuando corresponde?',csf:'RS.CO-02',ens:'Art. 33 · op.exp.7',cis:'—',obs:true,svc:'S-RS-01',
+  l:['Nunca.','Solo en casos graves y de forma improvisada.','Criterios de notificación definidos.','Notificación sistemática a través de LUCIA o del SOC.']},
+ {id:'RS4',f:'RS',q:'¿Se dispone de capacidad de contención y análisis forense ante un incidente?',csf:'RS.MI-01 · RS.AN-03',ens:'op.exp.7',cis:'—',obs:true,svc:'S-RS-02',
+  l:['No.','Dependemos de que el proveedor pueda ayudar.','Acceso a un equipo de respuesta (COCS-EELL o CERT competente).','Respuesta 24x7 con capacidad forense y tiempos acordados.']},
+ {id:'RS5',f:'RS',q:'¿Se registran los incidentes y se extraen lecciones aprendidas?',csf:'ID.IM-03',ens:'op.exp.9',cis:'—',svc:'S-RS-01',
+  l:['No.','Se recuerdan, sin registro.','Registro de incidentes con su resolución.','Revisión tras cada incidente con acciones de mejora.']},
+
+ {id:'RC1',f:'RC',q:'¿Se hacen copias de seguridad automáticas de los datos y sistemas críticos?',csf:'PR.DS-11',ens:'mp.info.6',cis:'11.2',obs:true,svc:'S-RC-01',
+  l:['No.','Manuales o parciales.','Automáticas de todos los sistemas críticos.','Automáticas, supervisadas y con alertas de fallo.']},
+ {id:'RC2',f:'RC',q:'¿Hay al menos una copia aislada de la red o inmutable?',csf:'PR.DS-11',ens:'mp.info.6',cis:'11.4',obs:true,svc:'S-RC-01',
+  l:['No; todas las copias son accesibles desde la red.','Copia externa ocasional.','Copia aislada o inmutable periódica.','Copia inmutable automática con retención definida.']},
+ {id:'RC3',f:'RC',q:'¿Se prueba la restauración de las copias?',csf:'RC.RP-03',ens:'mp.info.6 · op.cont.3',cis:'11.5',svc:'S-RC-01',
+  l:['Nunca.','Solo cuando hay que recuperar algo.','Pruebas periódicas documentadas.','Pruebas periódicas con tiempos de recuperación medidos.']},
+ {id:'RC4',f:'RC',q:'¿Existe un plan de continuidad o de recuperación de los servicios críticos?',csf:'RC.RP-01',ens:'op.cont.2',cis:'—',svc:'S-RC-02',
+  l:['No.','Ideas generales, sin documentar.','Plan documentado para los servicios críticos.','Plan probado con ejercicios.']},
+ {id:'RC5',f:'RC',q:'¿Está prevista la comunicación con ciudadanía, personal y medios durante una crisis?',csf:'RC.CO-03',ens:'op.cont.2',cis:'—',svc:'S-RC-03',
+  l:['No.','Se improvisaría.','Protocolo de comunicación definido.','Protocolo ensayado y coordinado con la entidad supramunicipal.']}
+];
+Q.forEach(q=>{ q.ig1 = q.cis.split('–')[0]!=='—' && IG1.has(q.cis.split('–')[0]); });
+const CAP = [
+ {id:'C1',q:'Población',o:['Hasta 500','501–2.000','2.001–5.000','5.001–10.000','10.001–20.000','20.001–50.000','Más de 50.000'],h:'Para qué sirve: priorizar y decidir quién asume los servicios cuando terminen las licencias del COCS-EELL.'},
+ {id:'C2',q:'Personal TIC',o:['Ninguno','Empresa informática externa','Técnico compartido público (consejo comarcal o diputación)','Técnico TIC propio','Departamento TIC'],h:'Para qué sirve: fija el perfil de la entidad, es decir, quién opera los servicios.'},
+ {id:'C3',q:'Conectividad',o:['Conectada a la red provincial','Solo acceso comercial a internet'],h:'Para qué sirve: decide si la protección del perímetro se presta de forma centralizada o en la propia entidad.'},
+ {id:'C4',q:'Adhesión al COCS-EELL',o:['No adherida','Adherida a servicios de protección','Adherida a detección y respuesta'],h:'Para qué sirve: indica qué servicios del COCS-EELL tiene ya la entidad.'},
+ {id:'C5',q:'Presupuesto de seguridad',o:['No existe','Gasto puntual','Partida estable'],h:'Informativo: no cambia el resultado.'},
+ {id:'C6',q:'Categoría ENS de sus sistemas',o:['Básica','Media','Alta','Sin categorizar'],h:'Para qué sirve: fija el nivel que se exige a la entidad (básica → MIL1, media → MIL2, alta → MIL3). Sin categorizar: se toma la básica hasta que se categoricen (pregunta GV4).'}
+];
+const PROFILE_OF_C2 = [0,1,1,2,3];
+const PROFILES = [
+ {k:'A',n:'Dependiente',d:'La entidad supramunicipal o el COCS-EELL operan los servicios; la entidad decide y facilita el acceso.'},
+ {k:'B',n:'Asistida',d:'El prestador opera los servicios, con la colaboración del soporte de la entidad.'},
+ {k:'C',n:'Coproductora',d:'La entidad opera parte de los servicios, con apoyo y supervisión del prestador.'},
+ {k:'D',n:'Autónoma',d:'La entidad opera sus servicios y utiliza los compartidos de mayor especialización.'}
+];
+const EXAMPLE = {GV1:2,GV2:1,GV3:0,GV4:1,GV5:0,GV6:1,ID1:1,ID2:0,ID3:0,ID4:2,ID5:0,ID6:1,PR1:1,PR2:1,PR3:2,PR4:1,PR5:0,PR6:2,PR7:2,PR8:1,DE1:1,DE2:2,DE3:1,DE4:2,DE5:0,RS1:1,RS2:1,RS3:1,RS4:2,RS5:0,RC1:2,RC2:0,RC3:0,RC4:0,RC5:0,C1:1,C2:1,C3:0,C4:1,C5:1,C6:0};
+const FRANK = {RC:0,PR:1,GV:2,ID:2,DE:2,RS:2};
+let A = {};
+let V = {}; // validación: {id:{ok:bool, ev:string}}
+const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt = n => n.toFixed(1).replace('.',',');
+const svcTxt = code => { const [n,c]=SVC[code]; return `<code>${code}</code> ${esc(n)}${c?` (${esc(c)})`:''}`; };
+
+function build(){
+  const main = document.getElementById('form');
+  let h = `<section class="block" id="cap"><div class="block-head"><h2>Capacidad de la entidad</h2></div>
+    <p class="block-desc">No puntúa la madurez: describe la entidad. Sus respuestas fijan el nivel que se le exige, quién opera los servicios y cómo se prestan. El resultado aparece en el bloque «Resultado de capacidad» del panel.</p><div class="cap-grid">`;
+  for(const c of CAP){
+    h += `<fieldset><legend><h3>${esc(c.q)}</h3></legend>` + c.o.map((o,i)=>
+      `<label><input type="radio" name="${c.id}" id="${c.id}-${i}" value="${i}"> ${esc(o)}</label>`).join('') + (c.h?`<span class="hint">${esc(c.h)}</span>`:'') + `</fieldset>`;
+  }
+  h += `</div></section>`;
+  for(const f of FUNCS){
+    h += `<section class="block" id="f-${f.id}"><div class="block-head"><span class="code">${f.id}</span><h2>${f.name}</h2><span class="score" id="sc-${f.id}">–</span></div>
+      <p class="block-desc">${esc(f.desc)}</p>`;
+    for(const q of Q.filter(x=>x.f===f.id)){
+      h += `<fieldset id="q-${q.id}"><legend><div class="q-title"><span class="q-id">${q.id}</span><h3>${esc(q.q)}</h3></div>
+        <div class="meta"><span class="chip">CSF ${esc(q.csf)}</span><span class="chip">CIS ${esc(q.cis)}</span>${q.ig1?'<span class="chip ig1">IG1</span>':''}<span class="chip">ENS ${esc(q.ens)}</span>${q.obs?'<span class="chip obs">Observable</span>':''}</div></legend>
+        <div class="opts">` + q.l.map((t,i)=>
+        `<label class="opt" data-v="${i}"><input type="radio" name="${q.id}" id="${q.id}-${i}" value="${i}"><span><b>${i}</b><em>${esc(t)}</em></span></label>`).join('') +
+        `</div><p class="svc">Servicio que lo mejora: ${svcTxt(q.svc)}</p>
+        <div class="val"><label class="vchk"><input type="checkbox" class="vchk-in" data-q="${q.id}" id="v-${q.id}"> Validada</label>
+        <input type="text" class="vev" data-q="${q.id}" id="e-${q.id}" maxlength="500" placeholder="Evidencia que acredita el nivel (documento, configuración, revisión…)" aria-label="Evidencia ${q.id}">
+        <span class="vwarn" id="w-${q.id}" hidden></span></div></fieldset>`;
+    }
+    h += `</section>`;
+  }
+  main.innerHTML = h;
+}
+function applyAnswers(){
+  document.querySelectorAll('#form input[type=radio]').forEach(i=>{ i.checked = A[i.name]===+i.value; });
+  for(const q of Q){ const v=V[q.id]||{}; document.getElementById('v-'+q.id).checked=!!v.ok; document.getElementById('e-'+q.id).value=v.ev||""; }
+}
+function valWarn(q){
+  const v=V[q.id]||{}, a=A[q.id];
+  if(!v.ok) return "";
+  if(a===undefined) return 'Validada sin respuesta: cuenta como 0.';
+  if(a>=2 && !(v.ev||"").trim()) return 'El nivel '+a+' exige una evidencia verificable: regístrela o baje el nivel.';
+  return "";
+}
+/* ---- Reglas del diagnóstico (TFM, apartado 5.3 y Anexo D, Tabla D2) ---- */
+// Una pregunta de madurez sin responder cuenta como 0 («no lo sé» = 0, guía del Anexo B).
+const val = q => A[q.id] ?? 0;
+const anyAnswer = () => Q.some(q=>A[q.id]!==undefined);
+// D2: nivel objetivo según la categoría ENS (C6). Básica o sin categorizar → MIL1; media → MIL2; alta → MIL3.
+function target(){ const c=A.C6; return c===1?2:c===2?3:1; }
+// D1: nivel de la función = respuesta más baja; progreso = preguntas por encima de ese nivel / preguntas de la función.
+function fnLevel(fid){
+  const qs = Q.filter(q=>q.f===fid), done = qs.filter(q=>A[q.id]!==undefined).length;
+  if(!anyAnswer()) return {lvl:null,n:qs.length,done:0};
+  const vals = qs.map(val);
+  const lvl = Math.min(...vals);
+  const prog = lvl>=3 ? 1 : vals.filter(v=>v>lvl).length/vals.length;
+  const avg = vals.reduce((a,b)=>a+b,0)/vals.length;
+  return {lvl,prog,avg,n:qs.length,done};
+}
+// D2: cada pregunta por debajo del objetivo es una brecha.
+function gapList(){
+  const T = target();
+  if(!anyAnswer()) return [];
+  return Q.filter(q=>val(q)<T).map(q=>({q,d:T-val(q),i:Q.indexOf(q),na:A[q.id]===undefined}));
+}
+// D3: orden = 1) IG1; 2) mayor distancia al objetivo; 3) Recuperar, Proteger, resto; 4) orden del cuestionario.
+function ordered(list){
+  return list.slice().sort((a,b)=> (b.q.ig1-a.q.ig1) || (b.d-a.d) || (FRANK[a.q.f]-FRANK[b.q.f]) || (a.i-b.i));
+}
+/* ---- Fin de las reglas ---- */
+function render(){
+  const T = target(), R = {};
+  for(const f of FUNCS){
+    R[f.id] = fnLevel(f.id);
+    const r = R[f.id];
+    document.getElementById('sc-'+f.id).textContent = r.lvl===null ? `0/${r.n} respondidas` : `MIL${r.lvl} · ${r.done}/${r.n} respondidas`;
+  }
+  let nv=0;
+  for(const q of Q){
+    const ok=!!(V[q.id]&&V[q.id].ok); if(ok) nv++;
+    document.getElementById('q-'+q.id).classList.toggle('validated',ok);
+    const w=valWarn(q), we=document.getElementById('w-'+q.id); we.textContent=w; we.hidden=!w;
+  }
+  const allV = nv===Q.length && Q.every(q=>!valWarn(q));
+  document.getElementById('res-title').textContent = allV ? 'Diagnóstico validado' : 'Resultado provisional';
+  document.getElementById('res-sub').textContent = allV ? 'Calculado con los niveles validados por la entidad supramunicipal (regla D1). Es el resultado que se utiliza en las fases 2 y 3.' : 'Autoevaluación de la entidad. El diagnóstico se obtiene al validar las respuestas con la entidad supramunicipal (apartado 5.3, Anexo B).';
+  const vs=document.getElementById('vstate'); vs.classList.toggle('done',allV);
+  const any = anyAnswer(), nNA = Q.filter(q=>A[q.id]===undefined).length;
+  vs.textContent = `Validadas ${nv}/${Q.length} preguntas` + (allV ? '.' : (nv===Q.length ? ' · hay avisos de evidencia pendientes.' : ' · resultado aún provisional.')) + (any && nNA ? ` ${nNA} sin responder: cuentan como 0.` : '');
+  const G = gapList(), g0 = G.filter(x=>x.q.f0), g = ordered(G.filter(x=>!x.q.f0));
+  document.getElementById('gapcount').textContent = any ? G.length : '–';
+  const cat = ['básica','media','alta','sin categorizar (se toma básica)'][A.C6??0];
+  document.getElementById('target-lbl').textContent = any ? (G.length===1?'brecha':'brechas') + ` hasta el objetivo MIL${T}` : 'Sin respuestas';
+  const okF = FUNCS.filter(f=>R[f.id].lvl!==null && R[f.id].lvl>=T).length;
+  document.getElementById('target-ref').textContent = any ? `Categoría ENS ${cat} · funciones en el objetivo: ${okF}/6` : '';
+  const lc = l => `var(--l${l})`;
+  document.getElementById('fn-table').innerHTML = `<tr><th>Función</th><th>Nivel</th><th>Progreso</th><th>Media</th></tr>` + FUNCS.map(f=>{
+    const r = R[f.id];
+    if(r.lvl===null) return `<tr><td>${f.id} · ${f.name}</td><td class="m">–</td><td>–</td><td class="avg">–</td></tr>`;
+    const p = Math.round(r.prog*100);
+    return `<tr><td>${f.id} · ${f.name}</td><td><span class="pill" style="background:${lc(r.lvl)}">MIL${r.lvl}</span></td><td class="m">${r.lvl>=3?'—':p+' %'}<span class="bar"><i style="width:${r.lvl>=3?100:p}%"></i></span></td><td class="avg">${fmt(r.avg)}</td></tr>`;
+  }).join('');
+  radar(R,T);
+  profile();
+  const li = (x,ord) => `<li class="${ord?'ordered':''}"><span class="sev" style="background:var(--l${val(x.q)})"></span>
+    <span class="g-q">${x.q.id} · ${esc(x.q.q)}</span>
+    <span class="g-s">${x.na?'Sin responder (0)':'Nivel '+val(x.q)} → ${T}${x.q.ig1?' · IG1':''} · ${svcTxt(x.q.svc)}</span></li>`;
+  document.getElementById('gaps0').innerHTML = g0.length ? g0.map(x=>li(x,false)).join('') : '<li><span></span><span class="note">Política y roles en el objetivo, o sin respuestas.</span></li>';
+  document.getElementById('gaps').innerHTML = g.length ? g.map(x=>li(x,true)).join('') : '<li><span></span><span class="note">Sin brechas.</span></li>';
+}
+function radar(R,T){
+  const cx=170, cy=170, Rr=112, n=FUNCS.length;
+  const pt=(i,r)=>{ const a=-Math.PI/2+i*2*Math.PI/n; return [cx+r*Math.cos(a), cy+r*Math.sin(a)]; };
+  let s='';
+  for(let k=1;k<=3;k++){
+    const pts=FUNCS.map((_,i)=>pt(i,Rr*k/3).join(',')).join(' ');
+    s+=`<polygon points="${pts}" fill="none" stroke="var(--line)" stroke-width="1"/>`;
+    const [lx,ly]=pt(0,Rr*k/3); s+=`<text x="${lx+5}" y="${ly+4}">MIL${k}</text>`;
+  }
+  FUNCS.forEach((f,i)=>{
+    const [x,y]=pt(i,Rr); s+=`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="var(--line)"/>`;
+    const [tx,ty]=pt(i,Rr+22); const anchor = Math.abs(tx-cx)<4?'middle':(tx>cx?'start':'end');
+    s+=`<text class="axis-lbl" x="${tx}" y="${ty+4}" text-anchor="${anchor}">${f.id}</text>`;
+  });
+  const tp=FUNCS.map((_,i)=>pt(i,Rr*T/3).join(',')).join(' ');
+  s+=`<polygon points="${tp}" fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+  if(FUNCS.some(f=>R[f.id].lvl!==null)){
+    const v = f => R[f.id].lvl===null?0:Math.min(3,R[f.id].lvl+(R[f.id].lvl<3?R[f.id].prog:0));
+    const pts=FUNCS.map((f,i)=>pt(i,Rr*v(f)/3).join(',')).join(' ');
+    s+=`<polygon class="val" points="${pts}" fill="var(--accent)" fill-opacity=".18" stroke="var(--accent)" stroke-width="2"/>`;
+    FUNCS.forEach((f,i)=>{ if(R[f.id].lvl!==null){ const [x,y]=pt(i,Rr*v(f)/3); s+=`<circle cx="${x}" cy="${y}" r="3.5" fill="var(--accent)"/>`; }});
+  }
+  s+=`<text x="170" y="334" text-anchor="middle">-- objetivo · área: nivel + progreso</text>`;
+  document.getElementById('radar').innerHTML=s;
+}
+function profile(){
+  const el=document.getElementById('profile'), rows=[], NA='<span class="note">Sin responder.</span>';
+  const T=target();
+  rows.push(['Nivel exigido', A.C6===undefined ? `MIL1 <small>Categoría ENS sin responder: se toma la básica.</small>` : `MIL${T} <small>Categoría ENS ${['básica','media','alta','sin categorizar (se toma la básica)'][A.C6]}.</small>`]);
+  if(A.C2===undefined) rows.push(['Perfil', NA]);
+  else { const P=PROFILES[PROFILE_OF_C2[A.C2]]; rows.push(['Perfil', `${P.k} · ${P.n} <small>${esc(P.d)}</small>`+(A.C2===1?`<span class="warnbox" style="display:block;margin-top:6px">Soporte de una empresa externa: puede frenar la adopción de los servicios compartidos. Debe figurar en la matriz con un papel definido y obligaciones de colaboración en su contrato.</span>`:'')]); }
+  rows.push(['Perímetro', A.C3===undefined ? NA : A.C3===0 ? 'Centralizado <small>Conectada a la red provincial: el perímetro y el filtrado los presta la entidad supramunicipal.</small>' : 'Despliegue local <small>Sin red provincial: los servicios de perímetro se instalan en la entidad.</small>']);
+  rows.push(['COCS-EELL', A.C4===undefined ? NA : A.C4===0 ? 'No adherida <small>Adherirse es la primera acción.</small>' : A.C4===1 ? 'Adherida a servicios de protección' : 'Adherida a detección y respuesta']);
+  rows.push(['Continuidad', A.C1===undefined ? NA : A.C1<=4 ? 'Entidad supramunicipal <small>Hasta 20.000 habitantes: al terminar las licencias del COCS-EELL, la entidad supramunicipal asume los servicios.</small>' : 'Alternativa propia <small>Más de 20.000 habitantes: la entidad planifica su alternativa al terminar las licencias del COCS-EELL.</small>']);
+  rows.push(['Presupuesto', A.C5===undefined ? NA : ['No existe','Gasto puntual','Partida estable'][A.C5]+' <small>Informativo.</small>']);
+  el.innerHTML='<strong>Resultado de capacidad</strong><dl>'+rows.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')+'</dl>';
+}
+build();
+const KEY='misc2el-anexoA-respuestas';
+const KEYV='misc2el-anexoA-validacion';
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(A)); localStorage.setItem(KEYV, JSON.stringify(V)); }catch(e){} }
+function loadV(){ try{ const v=JSON.parse(localStorage.getItem(KEYV)||'null'); return v&&typeof v==='object'?v:{}; }catch(e){ return {}; } }
+function status(t){ const s=document.getElementById('status'); s.textContent=t; clearTimeout(status.t); status.t=setTimeout(()=>{s.textContent='';},4000); }
+function load(){ try{ const v=JSON.parse(localStorage.getItem(KEY)||'null'); return v&&typeof v==='object'?v:null; }catch(e){ return null; } }
+document.getElementById('form').addEventListener('change', ev=>{
+  const i=ev.target;
+  if(i.type==='radio'){ A[i.name]=+i.value; save(); render(); return; }
+  if(i.classList.contains('vchk-in')){ const q=i.dataset.q; V[q]={...(V[q]||{}),ok:i.checked}; save(); render(); }
+});
+document.getElementById('form').addEventListener('input', ev=>{
+  const i=ev.target; if(!i.classList.contains('vev')) return;
+  const q=i.dataset.q; V[q]={...(V[q]||{}),ev:i.value}; save(); render();
+});
+document.getElementById('btn-example').addEventListener('click', ()=>{
+  A={...EXAMPLE}; V={}; save(); applyAnswers(); render(); status('Ejemplo cargado.');
+});
+document.getElementById('btn-copy').addEventListener('click', async ()=>{
+  const T=target(), lines=['Diagnóstico MISC2-EL · '+document.getElementById('res-title').textContent, document.getElementById('vstate').textContent, 'Objetivo: MIL'+T];
+  for(const f of FUNCS){ const r=fnLevel(f.id); lines.push(`${f.id} ${f.name}: ${r.lvl===null?'sin respuesta':'MIL'+r.lvl}`); }
+  const G=gapList(); lines.push('Brechas: '+G.length);
+  for(const x of [...G.filter(x=>x.q.f0), ...ordered(G.filter(x=>!x.q.f0))]){
+    const v=V[x.q.id]||{};
+    lines.push(`- ${x.q.id} (${x.na?'sin responder, 0':'nivel '+val(x.q)} → ${T}) ${x.q.svc}${v.ok?' · validada':''}${v.ev?' · evidencia: '+v.ev:''}`);
+  }
+  try{ await navigator.clipboard.writeText(lines.join('\n')); status('Resultado copiado.'); }catch(e){ status('No se ha podido copiar.'); }
+});
+document.getElementById('btn-export').addEventListener('click', ()=>{
+  const data={formato:'misc2el-anexoA',version:'0.5',fecha:new Date().toISOString(),respuestas:A,validacion:V};
+  const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:'application/json'}));
+  const a=document.createElement('a'); a.href=url; a.download='diagnostico_misc2el_'+new Date().toISOString().slice(0,10)+'.json';
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),1000);
+  status('Respuestas descargadas.');
+});
+document.getElementById('btn-import').addEventListener('click', ()=>document.getElementById('file-import').click());
+document.getElementById('file-import').addEventListener('change', async ev=>{
+  const f=ev.target.files[0]; if(!f) return;
+  try{
+    const d=JSON.parse(await f.text());
+    if(!d || d.formato!=='misc2el-anexoA' || typeof d.respuestas!=='object') throw 0;
+    // Rango válido de cada pregunta: 0–3 en las de madurez; en las de capacidad, una de sus opciones.
+    const max={}; Q.forEach(q=>{ max[q.id]=3; }); CAP.forEach(c=>{ max[c.id]=c.o.length-1; });
+    const nA={}, nV={}; let skipped=0;
+    for(const [k,v] of Object.entries(d.respuestas)){ if(k in max && Number.isInteger(v) && v>=0 && v<=max[k]) nA[k]=v; else skipped++; }
+    for(const [k,v] of Object.entries(d.validacion||{})) if(k in max && v && typeof v==='object') nV[k]={ok:!!v.ok, ev:String(v.ev||'').slice(0,500)};
+    A=nA; V=nV; save(); applyAnswers(); render();
+    status(skipped ? `Respuestas cargadas; ${skipped} valor(es) fuera de rango descartado(s).` : 'Respuestas cargadas.');
+  }catch(e){ status('El fichero no es un diagnóstico MISC2-EL válido.'); }
+  ev.target.value='';
+});
+document.getElementById('btn-clear').addEventListener('click', ()=>{
+  A={}; V={}; save(); applyAnswers(); render(); status('Respuestas vaciadas.');
+});
+A = load() || {...EXAMPLE};
+V = loadV();
+applyAnswers(); render();
+</script>
+</body>
+</html>
