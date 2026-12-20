@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Matriz de complementariedad MISC2-EL</title>
+<style>
+:root{
+  --bg:#F4F6F8; --surface:#FFFFFF; --sunk:#EBEFF3; --ink:#15202B; --muted:#5A6676; --line:#D8DEE5;
+  --accent:#1E5AA0; --accent-soft:#DCE7F5; --warn:#9A5B00; --warn-soft:#FBEFD9; --ok:#2B7A4B; --ok-soft:#DDEFE3;
+  --cocs:#1E5AA0; --dx:#2B7A4B; --cert:#7A3E9D;
+  --display:"Inter","Arial Narrow",system-ui,sans-serif;
+  --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"DejaVu Sans Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--body);padding:24px 16px 48px;margin:0}
+.wrap{max-width:1240px;margin:0 auto;display:grid;gap:26px}
+header{display:grid;gap:10px;max-width:80ch}
+.eyebrow{font:500 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{font:700 clamp(28px,4vw,40px)/1.05 var(--display);margin:0;letter-spacing:-.01em;text-wrap:balance}
+h2{font:600 21px/1.2 var(--display);margin:0}
+h3{font:600 15px/1.3 var(--body);margin:0}
+p{margin:0}
+.lead{color:var(--muted)}
+.step{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px;display:grid;gap:14px}
+.step-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 14px}
+.step-head .n{font:700 22px var(--display);color:var(--accent)}
+.step-head .sub{color:var(--muted);font-size:14px;flex-basis:100%}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:500 13px/1 var(--body);padding:9px 14px;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.status{font-size:13px;color:var(--muted)}
+input[type=text]{font:14px var(--body);padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);min-width:260px}
+details summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--accent)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+table.mx{table-layout:fixed}
+th{font:500 11.5px var(--mono);color:var(--muted);text-align:left;padding:6px 8px;border-bottom:2px solid var(--ink);vertical-align:bottom}
+td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+td code,.code{font-family:var(--mono);font-size:12.5px}
+td.c{text-align:center}
+table.offer td{padding:5px 8px}
+table.offer input{width:16px;height:16px;accent-color:var(--accent)}
+.fn-head td{background:var(--sunk);font:600 12px var(--mono);color:var(--muted);padding:4px 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-size:13px;padding:6px 10px;border-radius:6px;background:var(--sunk)}
+.chip b{font-weight:600}
+.vstate{font-size:13.5px;padding:9px 12px;border-radius:6px;background:var(--warn-soft);color:var(--warn)}
+.vstate.done{background:var(--ok-soft);color:var(--ok)}
+.notes{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.notes li{font-size:13.5px;padding:8px 12px;border-radius:6px;background:var(--warn-soft);color:var(--warn)}
+.notes li.info{background:var(--accent-soft);color:var(--accent)}
+.who{display:inline-block;font:600 12px/1.3 var(--body);padding:4px 8px;border-radius:4px;color:#fff}
+.who.cocs{background:var(--cocs)}.who.dx{background:var(--dx)}.who.cert{background:var(--cert)}
+.who-note{display:block;color:var(--muted);font-size:12.5px;margin-top:3px}
+.prio{font:600 12px var(--mono);color:var(--muted)}
+.gq{display:block;font-size:12.5px;color:var(--muted)}
+.empty{color:var(--muted);font-size:14px;padding:12px 0}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--muted)}
+.rules{display:grid;gap:4px;font-size:12.5px;color:var(--muted)}
+.rules b{font-family:var(--mono);color:var(--ink);font-weight:500}
+footer{color:var(--muted);font-size:13px;display:grid;gap:6px;max-width:90ch}
+@media print{
+  body{background:#fff;padding:0}
+  .noprint,details,.toolbar{display:none!important}
+  .step{border:none;padding:0}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">TFM · MISC2-EL · Fase 2 (Asignación)</div>
+    <h1>Matriz de complementariedad de una entidad local</h1>
+    <p class="lead">A partir del diagnóstico validado de una entidad local (fichero descargado de la aplicación del cuestionario, fase 1) y de la oferta de servicios vigente en el territorio, calcula qué servicios necesita la entidad, quién los presta y quién los opera, con las reglas A1 a A5 de la metodología. Está precargada con un <strong>ejemplo</strong>: el municipio tipo de 1.200 habitantes con una empresa informática externa, en una diputación que presta hoy cuatro servicios propios.</p>
+  </header>
+
+  <section class="step noprint" id="step1">
+    <div class="step-head"><span class="n">1</span><h2>Oferta de servicios en el territorio</h2>
+      <p class="sub">Se rellena una sola vez y se actualiza cuando cambia la oferta. Marque qué servicios presta ya la entidad supramunicipal y cuáles ofrece el COCS-EELL según su catálogo publicado. La regla A2 decide el prestador con esta oferta, no con los prestadores posibles del catálogo.</p></div>
+    <div class="toolbar">
+      <button type="button" id="btn-offer-example">Oferta del ejemplo</button>
+      <button type="button" id="btn-offer-save">Descargar la oferta</button>
+      <button type="button" id="btn-offer-load">Cargar una oferta</button>
+      <input type="file" id="file-offer" accept="application/json,.json" hidden>
+      <span class="status" id="offer-sum"></span>
+    </div>
+    <details>
+      <summary>Ver y editar la oferta (24 servicios)</summary>
+      <table class="offer" id="offer-table" style="margin-top:10px"></table>
+    </details>
+  </section>
+
+  <section class="step noprint" id="step2">
+    <div class="step-head"><span class="n">2</span><h2>Diagnóstico validado de la entidad</h2>
+      <p class="sub">Cargue el fichero que se descarga con «Descargar respuestas» en la aplicación del cuestionario, una vez validadas las respuestas con la entidad.</p></div>
+    <div class="toolbar">
+      <button type="button" class="primary" id="btn-diag-load">Cargar diagnóstico</button>
+      <input type="file" id="file-diag" accept="application/json,.json" hidden>
+      <button type="button" id="btn-diag-example">Cargar el ejemplo (municipio tipo)</button>
+      <label class="status">Entidad: <input type="text" id="ent-name" placeholder="Nombre de la entidad local" maxlength="120"></label>
+      <span class="status" id="status" role="status"></span>
+    </div>
+  </section>
+
+  <section class="step" id="step3">
+    <div class="step-head"><span class="n">3</span><h2 id="res-title">Matriz de complementariedad</h2></div>
+    <div id="result"><p class="empty">Cargue un diagnóstico o el ejemplo para ver la matriz.</p></div>
+    <div class="toolbar noprint">
+      <button type="button" id="btn-csv">Descargar CSV (Excel)</button>
+      <button type="button" id="btn-print">Imprimir o guardar en PDF</button>
+    </div>
+    <div class="rules">
+      <span><b>A1</b> Qué servicios: los que mejoran las brechas del diagnóstico, en el orden de la regla D3; cada pregunta tiene asociado su servicio.</span>
+      <span><b>A2</b> Quién los presta: solo el COCS-EELL → el COCS-EELL; solo la entidad supramunicipal → ella; los dos → la entidad supramunicipal, que ya lo presta (se revisa al vencer su contrato); ninguno → la entidad supramunicipal, que lo cubre o lo planifica.</span>
+      <span><b>A3</b> Quién dirige un incidente grave: siempre el CERT competente.</span>
+      <span><b>A4</b> Quién los opera: lo indica el perfil de capacidad; una empresa externa figura con un papel definido y obligaciones en su contrato.</span>
+      <span><b>A5</b> Condiciones: con red provincial, el perímetro se presta de forma centralizada; sin adhesión al COCS-EELL, adherirse es la primera acción.</span>
+      <span><b>P1–P3</b> Cuándo: la base común (etapas 0 y 1) llega a todas las entidades; el resto, por paquetes. El lote de cada entidad depende del conjunto de entidades y se fija en la fase 3.</span>
+    </div>
+  </section>
+
+  <footer>
+    <span>Versión 0.1. Los datos no salen de este navegador: la oferta se guarda en él y el diagnóstico solo se lee para calcular la matriz (requisito R08).</span>
+  </footer>
+</div>
+
+<script id="core">
+/* ===== Datos y reglas de la MISC2-EL (fase 2). Sin acceso al DOM: se puede probar por separado. ===== */
+const FUNCS = {GV:'Gobernar',ID:'Identificar',PR:'Proteger',DE:'Detectar',RS:'Responder',RC:'Recuperar'};
+const SVC = {
+ 'S-GV-01':'Modelo de política y normativa de seguridad',
+ 'S-GV-02':'Análisis de riesgos (PILAR)',
+ 'S-GV-03':'Pliegos y cláusulas de seguridad tipo',
+ 'S-GV-04':'Adecuación y conformidad con el ENS',
+ 'S-ID-01':'Inventario de activos',
+ 'S-ID-02':'Análisis de vulnerabilidades',
+ 'S-ID-03':'Auditorías y pruebas de seguridad',
+ 'S-PR-01':'Bastionado y verificación de configuración',
+ 'S-PR-02':'Gestión de parches',
+ 'S-PR-03':'EDR gestionado',
+ 'S-PR-04':'Identidad y autenticación multifactor',
+ 'S-PR-05':'Gestión de privilegios',
+ 'S-PR-06':'Perímetro gestionado',
+ 'S-PR-07':'Correo y navegación limpios',
+ 'S-PR-08':'Concienciación y phishing simulado',
+ 'S-DE-01':'Gestión centralizada de registros',
+ 'S-DE-02':'SOC y SIEM compartidos',
+ 'S-DE-03':'Vigilancia digital',
+ 'S-DE-04':'Avisos e inteligencia de amenazas',
+ 'S-RS-01':'Gestión de incidentes y playbooks',
+ 'S-RS-02':'Respuesta y análisis forense',
+ 'S-RC-01':'Copias de seguridad gestionadas',
+ 'S-RC-02':'Plan de continuidad tipo',
+ 'S-RC-03':'Gestión de crisis y comunicación'
+};
+// Servicios del COCS-EELL según su catálogo (Anexo C). S-GV-03 no: ASE.2 es asesoramiento jurídico a demanda.
+const COCS_CATALOGO = ['S-GV-04','S-ID-02','S-ID-03','S-PR-01','S-PR-02','S-PR-03','S-PR-06','S-PR-07','S-PR-08','S-DE-01','S-DE-02','S-DE-03','S-RS-01','S-RS-02','S-RC-03'];
+// Oferta del ejemplo: la diputación presta hoy cuatro servicios propios (capítulo 6).
+const DX_EJEMPLO = ['S-GV-01','S-ID-01','S-PR-03','S-PR-06'];
+const IG1 = new Set(['1.1','1.2','2.1','2.2','2.3','3.1','3.2','3.3','3.4','3.5','3.6','4.1','4.2','4.3','4.4','4.5','4.6','4.7','5.1','5.2','5.3','5.4','6.1','6.2','6.3','6.4','6.5','7.1','7.2','7.3','7.4','8.1','8.2','8.3','9.1','9.2','10.1','10.2','10.3','11.1','11.2','11.3','11.4','12.1','14.1','14.2','14.3','14.4','14.5','14.6','14.7','14.8','15.1','17.1','17.2','17.3']);
+const Q = [
+ ['GV1','GV','Política de seguridad aprobada','—','S-GV-01',1],
+ ['GV2','GV','Roles de seguridad designados','—','S-GV-01',1],
+ ['GV3','GV','Análisis de riesgos','—','S-GV-02'],
+ ['GV4','GV','Categorización y cumplimiento del ENS','—','S-GV-04'],
+ ['GV5','GV','Requisitos de seguridad en los contratos TIC','15.1','S-GV-03'],
+ ['GV6','GV','Informe anual del estado de la seguridad (INES)','—','S-GV-04'],
+ ['ID1','ID','Inventario de equipos y servidores','1.1','S-ID-01'],
+ ['ID2','ID','Inventario de aplicaciones y servicios','2.1','S-ID-01'],
+ ['ID3','ID','Servicios y datos críticos identificados','3.1','S-GV-02'],
+ ['ID4','ID','Análisis periódico de vulnerabilidades','7.1','S-ID-02'],
+ ['ID5','ID','Auditorías o pruebas de seguridad','—','S-ID-03'],
+ ['ID6','ID','Recepción de avisos de amenazas','—','S-DE-04'],
+ ['PR1','PR','Configuración segura de referencia','4.1','S-PR-01'],
+ ['PR2','PR','Actualizaciones de seguridad','7.3','S-PR-02'],
+ ['PR3','PR','Protección frente a código dañino (EDR)','10.1','S-PR-03'],
+ ['PR4','PR','Autenticación multifactor','6.3–6.5','S-PR-04'],
+ ['PR5','PR','Control de cuentas privilegiadas','5.4','S-PR-05'],
+ ['PR6','PR','Perímetro gestionado y segmentado','12.1','S-PR-06'],
+ ['PR7','PR','Filtrado de correo y navegación','9.2–9.3','S-PR-07'],
+ ['PR8','PR','Concienciación del personal','14.1','S-PR-08'],
+ ['DE1','DE','Registro y conservación de la actividad','8.2','S-DE-01'],
+ ['DE2','DE','Vigilancia continua de alertas (SOC)','—','S-DE-02'],
+ ['DE3','DE','Cobertura de la monitorización','—','S-DE-02'],
+ ['DE4','DE','Vigilancia de suplantaciones y credenciales','—','S-DE-03'],
+ ['DE5','DE','Búsqueda proactiva de amenazas','—','S-DE-02'],
+ ['RS1','RS','Procedimiento de gestión de incidentes','17.3','S-RS-01'],
+ ['RS2','RS','Escalado de incidentes definido','17.1–17.2','S-RS-01'],
+ ['RS3','RS','Notificación al CERT competente','—','S-RS-01'],
+ ['RS4','RS','Contención y análisis forense','—','S-RS-02'],
+ ['RS5','RS','Registro de incidentes y lecciones aprendidas','—','S-RS-01'],
+ ['RC1','RC','Copias de seguridad automáticas','11.2','S-RC-01'],
+ ['RC2','RC','Copia aislada o inmutable','11.4','S-RC-01'],
+ ['RC3','RC','Pruebas de restauración','11.5','S-RC-01'],
+ ['RC4','RC','Plan de continuidad','—','S-RC-02'],
+ ['RC5','RC','Comunicación de crisis','—','S-RC-03']
+].map(([id,f,t,cis,svc,f0],i)=>({id,f,t,cis,svc,f0:!!f0,i,ig1:cis!=='—'&&IG1.has(cis.split('–')[0])}));
+const QBY = Object.fromEntries(Q.map(q=>[q.id,q]));
+const FRANK = {RC:0,PR:1,GV:2,ID:2,DE:2,RS:2};
+const PERFIL = [ // por la respuesta C2 (personal TIC), regla D4
+  {k:'A',n:'Dependiente'},{k:'B',n:'Asistida'},{k:'B',n:'Asistida'},{k:'C',n:'Coproductora'},{k:'D',n:'Autónoma'}];
+const ETAPA0 = ['S-PR-08','S-DE-03','S-DE-04'];
+const ETAPA1 = ['S-PR-03','S-PR-07','S-DE-01','S-DE-02','S-RS-01'];
+const PAQUETES = {A:['Inventario, vulnerabilidades, bastionado y parches',['S-ID-01','S-ID-02','S-PR-01','S-PR-02']],
+  B:['Perímetro gestionado',['S-PR-06']], C:['Copias y continuidad',['S-RC-01','S-RC-02','S-RC-03']],
+  D:['Identidad y privilegios',['S-PR-04','S-PR-05']], E:['Riesgos y adecuación',['S-GV-02','S-GV-03','S-GV-04']],
+  F:['Pruebas de seguridad anuales',['S-ID-03']]};
+
+function ofertaEjemplo(){ const o={}; for(const s in SVC) o[s]={dx:DX_EJEMPLO.includes(s), cocs:COCS_CATALOGO.includes(s)}; return o; }
+
+// Fase 1 (reglas D1 a D4) sobre las respuestas validadas. Sin respuesta = 0.
+function diagnostico(A){
+  const val = q => A[q.id] ?? 0;
+  const T = A.C6===1?2 : A.C6===2?3 : 1;                         // D2
+  const gaps = Q.filter(q=>val(q)<T).map(q=>({q, d:T-val(q)}));
+  const g0 = gaps.filter(x=>x.q.f0);
+  const g = gaps.filter(x=>!x.q.f0).sort((a,b)=>(b.q.ig1-a.q.ig1)||(b.d-a.d)||(FRANK[a.q.f]-FRANK[b.q.f])||(a.q.i-b.q.i)); // D3
+  const c2 = A.C2;
+  return {T, g0, g, n:gaps.length,
+    perfil: c2===undefined ? null : PERFIL[c2], externa: c2===1, compartido: c2===2,
+    red: A.C3===0, sinRed: A.C3===1, adhesion: A.C4, poblacion: A.C1, categoria: A.C6};
+}
+
+// Fase 2: regla A2 (prestador) con la oferta vigente, A3 y A5.
+function prestador(s, D, oferta){
+  if(s==='S-RS-02') return {g:'cert', t:'El CERT competente dirige', n:'COCS-EELL y entidad supramunicipal en apoyo (A3)'};
+  if(s==='S-DE-04') return {g:'cert', t:'CCN-CERT y agencia o CERT autonómico', n:'La entidad supramunicipal difunde los avisos'};
+  if(s==='S-PR-06' && D.sinRed) return {g:'cocs', t:'COCS-EELL', n:'Sin red provincial: perímetro en la propia entidad (A5)'};
+  const o = oferta[s] || {dx:false,cocs:false};
+  const tras = D.adhesion===0 ? 'Tras la adhesión al COCS-EELL (A5)' : '';
+  if(o.dx && o.cocs) return {g:'dx', t:'Entidad supramunicipal', n:'Ya lo presta; se revisa al vencer su contrato'};
+  if(o.dx) return {g:'dx', t:'Entidad supramunicipal', n:'Ya lo presta'};
+  if(o.cocs) return {g:'cocs', t:'COCS-EELL', n:tras};
+  return {g:'dx', t:'Entidad supramunicipal', n:'No lo ofrece nadie: lo cubre o lo planifica'};
+}
+// Regla A4: quién opera, según el perfil.
+function operacion(s, D){
+  if(s==='S-RS-02') return 'Respuesta dirigida por el CERT, con la colaboración de la entidad';
+  const p = D.perfil ? D.perfil.k : null;
+  if(p==='A') return 'El prestador; la entidad decide y facilita el acceso';
+  if(p==='B') return D.externa ? 'El prestador, con la colaboración de la empresa externa' : 'El prestador, con la colaboración del técnico compartido';
+  if(p==='C') return 'La entidad opera una parte, con apoyo del prestador';
+  if(p==='D') return 'La entidad lo opera; usa el compartido si es más especializado';
+  return 'Según el perfil (sin responder)';
+}
+function cuando(s){
+  if(s==='S-GV-01') return 'Fase 0 (gobierno)';
+  if(ETAPA0.includes(s)) return 'Etapa 0 (todas las entidades)';
+  if(ETAPA1.includes(s)) return 'Etapa 1 (todas las entidades)';
+  for(const [k,[n,l]] of Object.entries(PAQUETES)) if(l.includes(s)) return `Paquete ${k}: ${n}`;
+  return 'Bajo demanda';
+}
+// Matriz completa: servicios derivados de las brechas (A1) y base común.
+function matriz(A, oferta){
+  const D = diagnostico(A);
+  const filas=[], idx={};
+  const add=(x,fase0)=>{
+    const s=x.q.svc;
+    if(!(s in idx)){ idx[s]=filas.length; filas.push({s, nombre:SVC[s], brechas:[], prioridad:fase0?0:filas.filter(f=>f.prioridad>0).length+1, origen:'Brecha'}); }
+    filas[idx[s]].brechas.push(x.q);
+  };
+  D.g0.forEach(x=>add(x,true));
+  D.g.forEach(x=>add(x,false));
+  for(const f of filas){ f.prest=prestador(f.s,D,oferta); f.oper=operacion(f.s,D); f.cuando=cuando(f.s); }
+  const base = [...ETAPA0,...ETAPA1].filter(s=>!(s in idx)).map(s=>({s, nombre:SVC[s], brechas:[], prioridad:null, origen:'Base común',
+    prest:prestador(s,D,oferta), oper:operacion(s,D), cuando:cuando(s)}));
+  const avisos=[];
+  if(D.adhesion===0) avisos.push(['No está adherida al COCS-EELL: adherirse es su primera acción (regla A5); hasta entonces, los servicios del COCS-EELL quedan pendientes.','']);
+  if(D.externa) avisos.push(['Soporte de una empresa informática externa: figura en la matriz con un papel definido, y la entidad supramunicipal le facilita las cláusulas de seguridad tipo (S-GV-03) para su contrato (regla A4).','']);
+  if(D.sinRed) avisos.push(['Sin red provincial: los servicios de perímetro se instalan en la propia entidad (regla A5).','']);
+  if(D.red) avisos.push(['Conectada a la red provincial: el perímetro y el filtrado se prestan de forma centralizada (regla A5).','info']);
+  avisos.push(['Los incidentes graves los dirige siempre el CERT competente (regla A3).','info']);
+  if(D.poblacion!==undefined) avisos.push([D.poblacion<=4 ? 'Hasta 20.000 habitantes: al terminar las licencias del COCS-EELL, la entidad supramunicipal asumirá sus servicios.' : 'Más de 20.000 habitantes: al terminar las licencias del COCS-EELL, la entidad planificará su alternativa con el apoyo de la entidad supramunicipal.','info']);
+  return {D, filas, base, avisos};
+}
+</script>
+
+<script>
+/* ===== Interfaz ===== */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const KO='misc2el-matriz-oferta', KN='misc2el-matriz-entidad';
+const EJEMPLO = {GV1:2,GV2:1,GV3:0,GV4:1,GV5:0,GV6:1,ID1:1,ID2:0,ID3:0,ID4:2,ID5:0,ID6:1,PR1:1,PR2:1,PR3:2,PR4:1,PR5:0,PR6:2,PR7:2,PR8:1,DE1:1,DE2:2,DE3:1,DE4:2,DE5:0,RS1:1,RS2:1,RS3:1,RS4:2,RS5:0,RC1:2,RC2:0,RC3:0,RC4:0,RC5:0,C1:1,C2:1,C3:0,C4:1,C5:1,C6:0};
+let OFERTA = cargarOferta() || ofertaEjemplo();
+let A = null, V = null, origen = '';
+
+function cargarOferta(){ try{ const o=JSON.parse(localStorage.getItem(KO)||'null'); return o&&typeof o==='object'?o:null; }catch(e){ return null; } }
+function guardarOferta(){ try{ localStorage.setItem(KO, JSON.stringify(OFERTA)); }catch(e){} }
+function status(t){ const s=$('status'); s.textContent=t; clearTimeout(status.t); status.t=setTimeout(()=>{s.textContent='';},5000); }
+function descargar(nombre, contenido, tipo){
+  const url=URL.createObjectURL(new Blob([contenido],{type:tipo}));
+  const a=document.createElement('a'); a.href=url; a.download=nombre; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+function pintarOferta(){
+  let h='<tr><th>Servicio</th><th style="text-align:center">La entidad supramunicipal ya lo presta</th><th style="text-align:center">El COCS-EELL lo ofrece</th></tr>';
+  let fn='';
+  for(const [s,n] of Object.entries(SVC)){
+    const f=s.slice(2,4); if(f!==fn){ fn=f; h+=`<tr class="fn-head"><td colspan="3">${f} · ${FUNCS[f]}</td></tr>`; }
+    const o=OFERTA[s]||{};
+    h+=`<tr><td><code>${s}</code> ${esc(n)}</td><td class="c"><input type="checkbox" data-s="${s}" data-k="dx" ${o.dx?'checked':''} aria-label="${s}: la entidad supramunicipal ya lo presta"></td><td class="c"><input type="checkbox" data-s="${s}" data-k="cocs" ${o.cocs?'checked':''} aria-label="${s}: el COCS-EELL lo ofrece"></td></tr>`;
+  }
+  $('offer-table').innerHTML=h;
+  const ndx=Object.values(OFERTA).filter(o=>o.dx).length, nc=Object.values(OFERTA).filter(o=>o.cocs).length;
+  $('offer-sum').textContent=`Oferta actual: la entidad supramunicipal presta ${ndx} servicios; el COCS-EELL ofrece ${nc}.`;
+}
+$('offer-table').addEventListener('change',ev=>{
+  const i=ev.target; if(!i.dataset.s) return;
+  OFERTA[i.dataset.s]={...(OFERTA[i.dataset.s]||{}),[i.dataset.k]:i.checked}; guardarOferta(); pintarOferta(); render();
+});
+$('btn-offer-example').addEventListener('click',()=>{ OFERTA=ofertaEjemplo(); guardarOferta(); pintarOferta(); render(); });
+$('btn-offer-save').addEventListener('click',()=>descargar('oferta_territorio_misc2el.json', JSON.stringify({formato:'misc2el-oferta',version:'0.1',oferta:OFERTA},null,1),'application/json'));
+$('btn-offer-load').addEventListener('click',()=>$('file-offer').click());
+$('file-offer').addEventListener('change',async ev=>{
+  const f=ev.target.files[0]; if(!f) return;
+  try{ const d=JSON.parse(await f.text()); if(!d||d.formato!=='misc2el-oferta'||typeof d.oferta!=='object') throw 0;
+    const o={}; for(const s in SVC){ const x=d.oferta[s]||{}; o[s]={dx:!!x.dx,cocs:!!x.cocs}; }
+    OFERTA=o; guardarOferta(); pintarOferta(); render(); $('offer-sum').textContent+=' (cargada)';
+  }catch(e){ $('offer-sum').textContent='El fichero no es una oferta MISC2-EL válida.'; }
+  ev.target.value='';
+});
+
+$('btn-diag-example').addEventListener('click',()=>{
+  A={...EJEMPLO}; V=null; origen='ejemplo'; $('ent-name').value='Municipio tipo (ejemplo)'; render(); status('Ejemplo cargado.');
+});
+$('btn-diag-load').addEventListener('click',()=>$('file-diag').click());
+$('file-diag').addEventListener('change',async ev=>{
+  const f=ev.target.files[0]; if(!f) return;
+  try{
+    const d=JSON.parse(await f.text());
+    if(!d||d.formato!=='misc2el-anexoA'||typeof d.respuestas!=='object') throw 0;
+    const nA={};
+    for(const [k,v] of Object.entries(d.respuestas)) if(Number.isInteger(v) && v>=0 && v<=6) nA[k]=v;
+    A=nA; V=d.validacion||{}; origen=f.name;
+    if(!$('ent-name').value || $('ent-name').value==='Municipio tipo (ejemplo)') $('ent-name').value=f.name.replace(/\.json$/i,'');
+    render(); status('Diagnóstico cargado.');
+  }catch(e){ status('El fichero no es un diagnóstico MISC2-EL válido.'); }
+  ev.target.value='';
+});
+$('ent-name').addEventListener('input',()=>{ try{ localStorage.setItem(KN,$('ent-name').value); }catch(e){} render(); });
+
+function estadoValidacion(){
+  if(origen==='ejemplo') return {txt:'Ejemplo: se considera que la validación confirma todas sus respuestas.', ok:true};
+  const nv=Q.filter(q=>V&&V[q.id]&&V[q.id].ok).length;
+  const pend=Q.filter(q=>{ const v=V&&V[q.id]; return v&&v.ok&&(A[q.id]??0)>=2&&!(v.ev||'').trim(); }).length;
+  if(nv===Q.length && !pend) return {txt:`Diagnóstico validado: ${nv}/${Q.length} preguntas validadas.`, ok:true};
+  return {txt:`Atención: diagnóstico no validado (${nv}/${Q.length} preguntas validadas${pend?`, ${pend} sin evidencia`:''}). La matriz es provisional hasta completar la validación.`, ok:false};
+}
+
+let ULTIMA=null;
+function render(){
+  if(!A){ return; }
+  const M=matriz(A,OFERTA); ULTIMA=M; const D=M.D;
+  const nombre=$('ent-name').value.trim()||'Entidad local';
+  $('res-title').textContent='Matriz de complementariedad · '+nombre;
+  const vs=estadoValidacion();
+  const cat=['básica','media','alta','sin categorizar (se toma la básica)'][D.categoria??0];
+  const ad=['No adherida','Adherida a servicios de protección','Adherida a detección y respuesta'][D.adhesion] ?? 'Sin responder';
+  let h=`<div class="vstate ${vs.ok?'done':''}">${esc(vs.txt)}</div>
+  <div class="chips">
+    <span class="chip">Nivel exigido: <b>MIL${D.T}</b> (categoría ENS ${cat})</span>
+    <span class="chip">Brechas: <b>${D.n}</b></span>
+    <span class="chip">Perfil: <b>${D.perfil?D.perfil.k+' · '+D.perfil.n:'sin responder'}</b></span>
+    <span class="chip">Red provincial: <b>${D.red?'sí':D.sinRed?'no':'sin responder'}</b></span>
+    <span class="chip">COCS-EELL: <b>${esc(ad)}</b></span>
+    <span class="chip">Servicios por sus brechas: <b>${M.filas.length}</b></span>
+  </div>
+  <ul class="notes">${M.avisos.map(([t,c])=>`<li class="${c}">${esc(t)}</li>`).join('')}</ul>`;
+  const fila=(f)=>`<tr><td class="prio">${f.prioridad===null?'—':f.prioridad===0?'F0':f.prioridad}</td>
+    <td><code>${f.s}</code> ${esc(f.nombre)}</td>
+    <td>${f.brechas.length?f.brechas.map(q=>`<code>${q.id}</code><span class="gq">${esc(q.t)}</span>`).join(''):'<span class="gq">Sin brecha: llega a todas</span>'}</td>
+    <td><span class="who ${f.prest.g}">${esc(f.prest.t)}</span>${f.prest.n?`<span class="who-note">${esc(f.prest.n)}</span>`:''}</td>
+    <td>${esc(f.oper)}</td><td>${esc(f.cuando)}</td></tr>`;
+  const cab='<colgroup><col style="width:7%"><col style="width:20%"><col style="width:19%"><col style="width:19%"><col style="width:19%"><col style="width:16%"></colgroup><tr><th>Prioridad</th><th>Servicio</th><th>Brechas que cubre (A1)</th><th>Prestador (A2)</th><th>Operación (A4)</th><th>Cuándo (P1–P3)</th></tr>';
+  h+= M.filas.length ? `<h3>Servicios derivados de sus brechas</h3><table class="mx">${cab}${M.filas.map(fila).join('')}</table>` : '<p class="empty">La entidad no tiene brechas respecto a su nivel exigido.</p>';
+  if(M.base.length) h+=`<h3>Base común que recibe además (etapas 0 y 1)</h3><table class="mx">${cab}${M.base.map(fila).join('')}</table>`;
+  h+=`<div class="legend"><span><span class="who dx">Entidad supramunicipal</span></span><span><span class="who cocs">COCS-EELL</span></span><span><span class="who cert">CERT</span></span><span>Prioridad: orden de la primera brecha que cubre (regla D3); F0, fase 0.</span></div>`;
+  $('result').innerHTML=h;
+}
+
+$('btn-csv').addEventListener('click',()=>{
+  if(!ULTIMA){ status('Cargue antes un diagnóstico.'); return; }
+  const nombre=$('ent-name').value.trim()||'Entidad local';
+  const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
+  const rows=[['Entidad','Origen','Prioridad','Servicio','Nombre del servicio','Brechas','Prestador','Nota del prestador','Operación','Cuándo']];
+  for(const f of [...ULTIMA.filas,...ULTIMA.base]) rows.push([nombre,f.origen,f.prioridad===null?'':f.prioridad===0?'F0':f.prioridad,f.s,f.nombre,f.brechas.map(x=>x.id).join(' '),f.prest.t,f.prest.n,f.oper,f.cuando]);
+  descargar('matriz_'+nombre.replace(/[^\wÀ-ÿ-]+/g,'_')+'.csv','\ufeff'+rows.map(r=>r.map(q).join(';')).join('\r\n'),'text/csv');
+});
+$('btn-print').addEventListener('click',()=>window.print());
+
+try{ const n=localStorage.getItem(KN); if(n) $('ent-name').value=n; }catch(e){}
+pintarOferta();
+A={...EJEMPLO}; origen='ejemplo'; if(!$('ent-name').value) $('ent-name').value='Municipio tipo (ejemplo)';
+render();
+</script>
+</body>
+</html>
