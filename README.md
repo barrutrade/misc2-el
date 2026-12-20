@@ -1,34 +1,48 @@
-# MISC2-EL
+MISC2-EL
 
 Metodología para la implantación de servicios compartidos de ciberseguridad en entidades locales, basada en modelos de madurez y gobernanza.
 
-Este repositorio acompaña al Trabajo Fin de Máster *«Estrategia para la implantación de servicios compartidos de ciberseguridad para entidades locales basada en modelos de madurez y gobernanza»* (Máster Universitario en Ciberseguridad, UNIR), de Òscar Barrufet Gallart.
+Este repositorio acompaña al Trabajo Fin de Máster «Estrategia para la implantación de servicios compartidos de ciberseguridad para entidades locales basada en modelos de madurez y gobernanza» (Máster Universitario en Ciberseguridad, UNIR), de Òscar Barrufet Gallart.
 
-## Contenido
+Contenido
+Carpeta	Qué contiene	Fase	En el TFM
+cuestionario/	Aplicación web del cuestionario de diagnóstico de madurez	Fase 1 (Diagnóstico)	Anexo A
+matriz/	Aplicación web de la matriz de complementariedad	Fase 2 (Asignación)	Apartado 5.3
 
-| Carpeta | Qué contiene | Anexo del TFM |
-|---|---|---|
-| [`cuestionario/`](cuestionario/) | Aplicación web del cuestionario de diagnóstico de madurez (fase 1) | Anexo A |
+Las dos aplicaciones se usan una detrás de otra: la entidad local responde el cuestionario, la entidad supramunicipal valida las respuestas y descarga el diagnóstico, y con ese fichero la aplicación de la matriz calcula qué servicios necesita la entidad, quién los presta y quién los opera.
 
-## Cuestionario de diagnóstico (Anexo A)
+Cuestionario de diagnóstico (fase 1)
 
-**Abrir la aplicación:** https://barrutrade.github.io/misc2-el/cuestionario/
+Abrir la aplicación: https://barrutrade.github.io/misc2-el/cuestionario/
 
-Es una página HTML autocontenida: no necesita servidor, instalación ni conexión externa, y también funciona descargando `cuestionario/index.html` y abriéndolo en el navegador.
+Es una página HTML autocontenida: no necesita servidor, instalación ni conexión externa, y también funciona descargando cuestionario/index.html y abriéndolo en el navegador.
 
-- 35 preguntas de madurez, agrupadas por las seis funciones de NIST CSF 2.0, y 6 preguntas de capacidad.
-- Cada pregunta indica su subcategoría CSF, su salvaguarda de los CIS Controls (marca IG1), la medida del ENS a título informativo y el servicio del catálogo que la mejora.
-- El resultado se calcula con las reglas D1 a D4 del TFM (apartado 5.3 y Anexo D). Las reglas están agrupadas y comentadas en el código, en el bloque «Reglas del diagnóstico».
-- Viene precargada con una entidad ficticia (la EL-03 del escenario del capítulo 6); sus resultados coinciden con los publicados en el TFM.
+35 preguntas de madurez, agrupadas por las seis funciones de NIST CSF 2.0, y 6 preguntas de capacidad.
+Cada pregunta indica su subcategoría CSF, su salvaguarda de los CIS Controls (marca IG1), la medida del ENS a título informativo y el servicio del catálogo que la mejora.
+El resultado se calcula con las reglas D1 a D4 del TFM (apartado 5.3 y Anexo D). Las reglas están agrupadas y comentadas en el código, en el bloque «Reglas del diagnóstico».
+Viene precargada con el municipio tipo (la EL-03 del escenario del capítulo 6); sus resultados coinciden con los publicados en el TFM.
+Una vez validadas las respuestas, el botón «Descargar respuestas» genera el fichero JSON que usa la aplicación de la matriz.
+Matriz de complementariedad (fase 2)
 
-**Privacidad.** Las respuestas solo se guardan en el navegador de quien usa la aplicación (`localStorage`); no se envían a ningún sitio. Para pasarlas a otro equipo se usan los botones «Descargar respuestas» y «Cargar respuestas» (fichero JSON).
+Abrir la aplicación: https://barrutrade.github.io/misc2-el/matriz/
 
-## Versiones
+También es una página HTML autocontenida, que funciona descargando matriz/index.html y abriéndolo en el navegador. La usa la entidad supramunicipal.
 
-| Versión | Fecha | Cambios |
-|---|---|---|
-| 0.5 | 16/12/2026 | Las preguntas de madurez sin responder cuentan como 0 (guía del Anexo B); la importación comprueba el rango de cada respuesta; remisiones actualizadas a la numeración del TFM. |
+Oferta de servicios en el territorio. Se indica una sola vez qué servicios del catálogo presta ya la entidad supramunicipal y cuáles ofrece el COCS-EELL. La oferta se puede descargar y volver a cargar.
+Diagnóstico validado. Se carga el fichero descargado del cuestionario. Si no está completamente validado, la aplicación avisa de que la matriz es provisional.
+Matriz. Muestra los servicios que la entidad necesita por sus brechas, en orden de prioridad, con las brechas que cubre cada uno, el prestador, quién lo opera y cuándo se despliega, y aparte la base común que reciben todas las entidades. Se puede descargar en CSV (Excel) o imprimir en PDF.
+El cálculo aplica las reglas A1 a A5 del TFM (apartado 5.3 y Anexo D) y la asignación a etapas y paquetes (reglas P1 a P3). Las reglas están agrupadas y comentadas en el código, en el bloque core, separado de la interfaz.
+El prestador se decide con la oferta vigente en el territorio, no con los prestadores posibles del catálogo.
+El lote de cada entidad no se calcula aquí, porque depende del conjunto de entidades (fase 3).
+Viene precargada con el municipio tipo y con la oferta de la Diputación Tipo del capítulo 6. Aplicada a las ocho entidades del escenario, produce las mismas 84 asignaciones que el cálculo publicado en el TFM.
+Privacidad
 
-## Licencia
+Las dos aplicaciones funcionan solo en el navegador de quien las usa: las respuestas, el diagnóstico y la oferta no se envían a ningún sitio. El cuestionario guarda las respuestas en el propio navegador (localStorage), y la matriz solo guarda la oferta. Para pasar datos a otro equipo se usan los ficheros JSON de descarga y carga.
+
+Versiones
+Aplicación	Versión	Fecha	Cambios
+Cuestionario	0.5	16/12/2026	Las preguntas de madurez sin responder cuentan como 0 (guía del Anexo B); la importación comprueba el rango de cada respuesta; remisiones actualizadas a la numeración del TFM.
+Matriz	0.1	20/12/2026	Primera versión: oferta del territorio, carga del diagnóstico validado, matriz con las reglas A1 a A5 y exportación en CSV.
+Licencia
 
 MIT. Puede reutilizarse y adaptarse citando la fuente.
