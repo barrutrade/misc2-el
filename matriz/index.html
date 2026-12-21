@@ -57,11 +57,34 @@ table.offer input{width:16px;height:16px;accent-color:var(--accent)}
 .gq{display:block;font-size:12.5px;color:var(--muted)}
 .empty{color:var(--muted);font-size:14px;padding:12px 0}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--muted)}
+
+table.gm{border-collapse:separate;border-spacing:6px;table-layout:fixed;margin:0 -6px;width:calc(100% + 12px)}
+table.gm th{font:600 13.5px/1.25 var(--body);color:var(--ink);text-align:center;border:0;padding:4px 4px 2px;vertical-align:bottom}
+table.gm td.sv{padding:6px 4px 6px 0;font-size:13.5px;line-height:1.35;border:0;vertical-align:middle}
+table.gm td.sv b{font-family:var(--mono);font-size:12.5px;font-weight:600}
+table.gm td.sv small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+table.gm tr{break-inside:avoid}
+.cell{border:2px solid #C9D1D9;border-radius:3px;text-align:center;vertical-align:middle;padding:8px 6px;font-size:13px;line-height:1.3;height:58px}
+.cell.presta{background:#4196CC;border-color:#4196CC;color:#fff}
+.cell.dirige{background:#23577A;border-color:#23577A;color:#fff}
+.cell.colabora{background:#D6E6F2;border-color:#C9D1D9;color:var(--ink)}
+.cell.alt{background:#E8ECEF;border-color:#C9D1D9;color:#5A6676}
+.glegend{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:13px;color:var(--ink);margin-top:4px}
+.glegend span{display:inline-flex;align-items:center;gap:8px}
+.glegend i{width:22px;height:14px;border-radius:2px;display:inline-block;border:1px solid #C9D1D9}
+.sep{border:0;border-top:1px solid var(--line);margin:6px 0}
 .rules{display:grid;gap:4px;font-size:12.5px;color:var(--muted)}
 .rules b{font-family:var(--mono);color:var(--ink);font-weight:500}
 footer{color:var(--muted);font-size:13px;display:grid;gap:6px;max-width:90ch}
+@page{size:A4 landscape;margin:12mm}
 @media print{
-  body{background:#fff;padding:0}
+  body{background:#fff;padding:0;font-size:12px}
+  .cell{height:34px;padding:3px 4px;font-size:11px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  table.gm td.sv{font-size:11.5px;padding:2px 4px 2px 0}
+  table.gm td.sv small{font-size:10px}
+  .lead,.notes li.info{display:none}
+  .glegend i{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #detalle{break-before:page}
   .noprint,details,.toolbar{display:none!important}
   .step{border:none;padding:0}
 }
@@ -121,7 +144,7 @@ footer{color:var(--muted);font-size:13px;display:grid;gap:6px;max-width:90ch}
   </section>
 
   <footer>
-    <span>Versión 0.1. Los datos no salen de este navegador: la oferta se guarda en él y el diagnóstico solo se lee para calcular la matriz (requisito R08).</span>
+    <span>Versión 0.2. Los datos no salen de este navegador: la oferta se guarda en él y el diagnóstico solo se lee para calcular la matriz (requisito R08).</span>
   </footer>
 </div>
 
@@ -251,6 +274,50 @@ function cuando(s){
   for(const [k,[n,l]] of Object.entries(PAQUETES)) if(l.includes(s)) return `Paquete ${k}: ${n}`;
   return 'Bajo demanda';
 }
+
+// Graella de la matriz (Figura 8): papel de cada actor en cada servicio.
+// r: 'presta' (presta u opera), 'dirige', 'colabora' (colabora o apoya), 'alt' (alternativa), '' (sin papel).
+function roles(s, D, oferta){
+  const o = oferta[s] || {dx:false,cocs:false};
+  const P = prestador(s, D, oferta);
+  const c = {dx:{r:'',t:''}, cocs:{r:'',t:''}, cert:{r:'',t:''}, ent:{r:'',t:''}};
+  const perfil = D.perfil ? D.perfil.k : null;
+  // Entidad local, según el perfil (A4)
+  const ent = () => {
+    if(perfil==='D') return {r:'presta', t:'Opera'};
+    if(perfil==='C') return {r:'colabora', t:'Opera una parte'};
+    if(perfil==='A') return {r:'colabora', t:'Decide y facilita el acceso'};
+    if(perfil==='B') return {r:'colabora', t:D.externa?'Colabora (empresa externa)':'Colabora (técnico compartido)'};
+    return {r:'', t:''};
+  };
+  if(s==='S-RS-02'){
+    c.dx={r:'colabora',t:'Apoya'}; c.cocs={r:'colabora',t:'Primer nivel'};
+    c.cert={r:'dirige',t:'Dirige la respuesta'}; c.ent={r:'colabora',t:'Informa y decide'}; return c;
+  }
+  if(s==='S-DE-04'){
+    c.cert={r:'presta',t:'Emite los avisos'}; c.dx={r:'colabora',t:'Difunde los avisos'};
+    c.ent={r:'colabora',t:'Recibe y actúa'}; return c;
+  }
+  if(P.g==='dx'){
+    let t = o.dx ? 'Presta (ya lo presta)' : 'Presta (no lo ofrece nadie más)';
+    if(s==='S-PR-06') t='Presta sobre la red provincial';
+    c.dx={r:'presta',t}; if(o.cocs) c.cocs={r:'alt',t:'Alternativa'};
+  } else if(P.g==='cocs'){
+    let t = 'Presta' + (D.adhesion===0 ? ' (tras la adhesión)' : '');
+    if(s==='S-PR-06' && D.sinRed) t='Presta en la entidad (sin red provincial)';
+    c.cocs={r:'presta',t};
+    if(s==='S-DE-01') c.dx={r:'colabora',t:'Aloja el SIEM local'};
+    else if(o.dx) c.dx={r:'alt',t:'Alternativa'};
+  }
+  if(s==='S-RS-01') c.cert={r:'colabora',t:'Recibe la notificación'};
+  c.ent = ent();
+  if(perfil==='D' && c.ent.r==='presta'){ for(const k of ['dx','cocs']) if(c[k].r==='presta') c[k]={r:'colabora',t:'Apoya (servicio especializado)'}; }
+  if((perfil==='A'||perfil==='B') && ['S-PR-03','S-PR-07'].includes(s)) c.ent={r:'colabora',t:'Permite la instalación'};
+  if(s==='S-GV-01') c.ent={r:'colabora',t:'Adapta y aprueba su política'};
+  if(s==='S-GV-03') c.ent={r:'colabora',t:'Incluye las cláusulas en sus contratos'};
+  return c;
+}
+
 // Matriz completa: servicios derivados de las brechas (A1) y base común.
 function matriz(A, oferta){
   const D = diagnostico(A);
@@ -262,9 +329,9 @@ function matriz(A, oferta){
   };
   D.g0.forEach(x=>add(x,true));
   D.g.forEach(x=>add(x,false));
-  for(const f of filas){ f.prest=prestador(f.s,D,oferta); f.oper=operacion(f.s,D); f.cuando=cuando(f.s); }
+  for(const f of filas){ f.prest=prestador(f.s,D,oferta); f.oper=operacion(f.s,D); f.cuando=cuando(f.s); f.roles=roles(f.s,D,oferta); }
   const base = [...ETAPA0,...ETAPA1].filter(s=>!(s in idx)).map(s=>({s, nombre:SVC[s], brechas:[], prioridad:null, origen:'Base común',
-    prest:prestador(s,D,oferta), oper:operacion(s,D), cuando:cuando(s)}));
+    prest:prestador(s,D,oferta), oper:operacion(s,D), cuando:cuando(s), roles:roles(s,D,oferta)}));
   const avisos=[];
   if(D.adhesion===0) avisos.push(['No está adherida al COCS-EELL: adherirse es su primera acción (regla A5); hasta entonces, los servicios del COCS-EELL quedan pendientes.','']);
   if(D.externa) avisos.push(['Soporte de una empresa informática externa: figura en la matriz con un papel definido, y la entidad supramunicipal le facilita las cláusulas de seguridad tipo (S-GV-03) para su contrato (regla A4).','']);
@@ -368,15 +435,31 @@ function render(){
     <span class="chip">Servicios por sus brechas: <b>${M.filas.length}</b></span>
   </div>
   <ul class="notes">${M.avisos.map(([t,c])=>`<li class="${c}">${esc(t)}</li>`).join('')}</ul>`;
+  const grid=(lista)=>{
+    let g=`<table class="gm"><colgroup><col style="width:24%"><col><col><col><col></colgroup><thead><tr><th></th><th>Entidad supramunicipal</th><th>COCS-EELL</th><th>Agencia autonómica o CCN&#8209;CERT</th><th>Entidad local</th></tr></thead><tbody>`;
+    for(const f of lista){
+      const info=[f.brechas.length?'Brechas: '+f.brechas.map(q=>q.id).join(', '):'Sin brecha: llega a todas',
+                  f.prioridad===null?'':f.prioridad===0?'Prioridad: fase 0':'Prioridad '+f.prioridad, f.cuando].filter(Boolean).join(' · ');
+      g+=`<tr><td class="sv"><b>${f.s}</b> ${esc(f.nombre)}<small>${esc(info)}</small></td>`;
+      for(const k of ['dx','cocs','cert','ent']){ const c=f.roles[k]; g+=`<td class="cell ${c.r}">${esc(c.t)}</td>`; }
+      g+='</tr>';
+    }
+    return g+'</tbody></table>';
+  };
+  const leyenda=`<div class="glegend"><span><i style="background:#4196CC;border-color:#4196CC"></i>Presta u opera</span><span><i style="background:#23577A;border-color:#23577A"></i>Dirige</span><span><i style="background:#D6E6F2"></i>Colabora o apoya</span><span><i style="background:#E8ECEF"></i>Alternativa</span></div>`;
+  h+= M.filas.length ? `<h3>Servicios que necesita por sus brechas</h3>${grid(M.filas)}` : '<p class="empty">La entidad no tiene brechas respecto a su nivel exigido.</p>';
+  if(M.base.length) h+=`<h3>Base común que recibe además (etapas 0 y 1)</h3>${grid(M.base)}`;
+  h+=leyenda;
   const fila=(f)=>`<tr><td class="prio">${f.prioridad===null?'—':f.prioridad===0?'F0':f.prioridad}</td>
     <td><code>${f.s}</code> ${esc(f.nombre)}</td>
     <td>${f.brechas.length?f.brechas.map(q=>`<code>${q.id}</code><span class="gq">${esc(q.t)}</span>`).join(''):'<span class="gq">Sin brecha: llega a todas</span>'}</td>
     <td><span class="who ${f.prest.g}">${esc(f.prest.t)}</span>${f.prest.n?`<span class="who-note">${esc(f.prest.n)}</span>`:''}</td>
     <td>${esc(f.oper)}</td><td>${esc(f.cuando)}</td></tr>`;
   const cab='<colgroup><col style="width:7%"><col style="width:20%"><col style="width:19%"><col style="width:19%"><col style="width:19%"><col style="width:16%"></colgroup><tr><th>Prioridad</th><th>Servicio</th><th>Brechas que cubre (A1)</th><th>Prestador (A2)</th><th>Operación (A4)</th><th>Cuándo (P1–P3)</th></tr>';
-  h+= M.filas.length ? `<h3>Servicios derivados de sus brechas</h3><table class="mx">${cab}${M.filas.map(fila).join('')}</table>` : '<p class="empty">La entidad no tiene brechas respecto a su nivel exigido.</p>';
-  if(M.base.length) h+=`<h3>Base común que recibe además (etapas 0 y 1)</h3><table class="mx">${cab}${M.base.map(fila).join('')}</table>`;
-  h+=`<div class="legend"><span><span class="who dx">Entidad supramunicipal</span></span><span><span class="who cocs">COCS-EELL</span></span><span><span class="who cert">CERT</span></span><span>Prioridad: orden de la primera brecha que cubre (regla D3); F0, fase 0.</span></div>`;
+  h+=`<div id="detalle"><hr class="sep"><h3>Detalle de la asignación</h3>`;
+  h+= M.filas.length ? `<table class="mx">${cab}${M.filas.map(fila).join('')}</table>` : '';
+  if(M.base.length) h+=`<h3 style="margin-top:10px">Base común (etapas 0 y 1)</h3><table class="mx">${cab}${M.base.map(fila).join('')}</table>`;
+  h+=`<div class="legend" style="margin-top:8px"><span><span class="who dx">Entidad supramunicipal</span></span><span><span class="who cocs">COCS-EELL</span></span><span><span class="who cert">CERT</span></span><span>Prioridad: orden de la primera brecha que cubre (regla D3); F0, fase 0.</span></div></div>`;
   $('result').innerHTML=h;
 }
 
@@ -384,8 +467,8 @@ $('btn-csv').addEventListener('click',()=>{
   if(!ULTIMA){ status('Cargue antes un diagnóstico.'); return; }
   const nombre=$('ent-name').value.trim()||'Entidad local';
   const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
-  const rows=[['Entidad','Origen','Prioridad','Servicio','Nombre del servicio','Brechas','Prestador','Nota del prestador','Operación','Cuándo']];
-  for(const f of [...ULTIMA.filas,...ULTIMA.base]) rows.push([nombre,f.origen,f.prioridad===null?'':f.prioridad===0?'F0':f.prioridad,f.s,f.nombre,f.brechas.map(x=>x.id).join(' '),f.prest.t,f.prest.n,f.oper,f.cuando]);
+  const rows=[['Entidad','Origen','Prioridad','Servicio','Nombre del servicio','Brechas','Prestador','Nota del prestador','Operación','Cuándo','Entidad supramunicipal','COCS-EELL','Agencia autonómica o CCN-CERT','Entidad local']];
+  for(const f of [...ULTIMA.filas,...ULTIMA.base]) rows.push([nombre,f.origen,f.prioridad===null?'':f.prioridad===0?'F0':f.prioridad,f.s,f.nombre,f.brechas.map(x=>x.id).join(' '),f.prest.t,f.prest.n,f.oper,f.cuando,f.roles.dx.t,f.roles.cocs.t,f.roles.cert.t,f.roles.ent.t]);
   descargar('matriz_'+nombre.replace(/[^\wÀ-ÿ-]+/g,'_')+'.csv','\ufeff'+rows.map(r=>r.map(q).join(';')).join('\r\n'),'text/csv');
 });
 $('btn-print').addEventListener('click',()=>window.print());
