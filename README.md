@@ -49,6 +49,7 @@ Las dos aplicaciones funcionan solo en el navegador de quien las usa: las respue
 | Aplicación | Versión | Fecha | Cambios |
 |---|---|---|---|
 | Cuestionario | 0.5 | 16/12/2026 | Las preguntas de madurez sin responder cuentan como 0 (guía del Anexo B); la importación comprueba el rango de cada respuesta; remisiones actualizadas a la numeración del TFM. |
+| Cuestionario | 0.6 | 24/12/2026 | Texto de presentación: el ejemplo precargado es «un municipio tipo de 1.200 habitantes». |
 | Matriz | 0.1 | 20/12/2026 | Primera versión: oferta del territorio, carga del diagnóstico validado, matriz con las reglas A1 a A5 y exportación en CSV. |
 | Matriz | 0.2 | 21/12/2026 | Matriz en cuadrícula por actor, como la Figura 8 del TFM, con el detalle de la asignación debajo; impresión en A4 apaisado; el CSV incluye el papel de cada actor. |
 | Matriz | 0.3 | 22/12/2026 | La agencia o CERT autonómico entra en la oferta del territorio como tercer prestador; servicios exclusivos y acumulables; la certificación del ENS (categoría media o alta) la hace la agencia. |
