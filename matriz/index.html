@@ -134,17 +134,17 @@ footer{color:var(--muted);font-size:13px;display:grid;gap:6px;max-width:90ch}
       <button type="button" id="btn-print">Imprimir o guardar en PDF</button>
     </div>
     <div class="rules">
-      <span><b>A1</b> Qué servicios: los que mejoran las brechas del diagnóstico, en el orden de la regla D3; cada pregunta tiene asociado su servicio.</span>
-      <span><b>A2</b> Quién los presta, según la oferta vigente. Servicio exclusivo: un solo prestador, por este orden: la entidad supramunicipal si ya lo presta (se revisa al vencer su contrato), el COCS-EELL, la agencia o CERT autonómico; si no lo ofrece nadie, la entidad supramunicipal lo cubre o lo planifica. Servicio acumulable (concienciación, avisos, gestión de incidentes, análisis de vulnerabilidades): lo prestan todos los que lo ofrecen, y la entidad supramunicipal coordina el calendario. La certificación del ENS (categoría media o alta) la hace la agencia, separada de la adecuación.</span>
+      <span><b>A1</b> Qué servicios: los que mejoran las brechas del diagnóstico; cada pregunta tiene asociado su servicio.</span>
+      <span><b>A2</b> Quién los presta, según la oferta vigente. Servicio exclusivo: un solo prestador, por este orden: la entidad supramunicipal si ya lo presta (se reconsidera cuando vence el contrato del servicio propio), el COCS-EELL, la agencia o CERT autonómico; si no lo ofrece nadie, la entidad supramunicipal lo cubre o lo planifica. Servicio acumulable (concienciación, avisos, gestión de incidentes, análisis de vulnerabilidades): lo prestan todos los que lo ofrecen, y la entidad supramunicipal coordina el calendario. La certificación del ENS (categoría media o alta) la hace la agencia, separada de la adecuación.</span>
       <span><b>A3</b> Quién dirige un incidente grave: siempre el CERT competente.</span>
       <span><b>A4</b> Quién los opera: lo indica el perfil de capacidad; una empresa externa figura con un papel definido y obligaciones en su contrato.</span>
       <span><b>A5</b> Condiciones: con red provincial, el perímetro se presta de forma centralizada; sin adhesión al COCS-EELL, adherirse es la primera acción.</span>
-      <span><b>P1–P3</b> Cuándo: la base común (etapas 0 y 1) llega a todas las entidades; el resto se despliega servicio a servicio, en el orden de una lista común por criticidad. Cada servicio llega por lotes a las entidades que tienen la brecha; el lote de cada entidad depende del conjunto de entidades y se fija en la fase 3.</span>
+      <span><b>P1, P3 y P5</b> Despliegue: la base común (etapas 0 y 1) llega a todas las entidades; el resto se despliega servicio a servicio, en el orden de una lista común por criticidad. Cada servicio llega a las entidades que tienen la brecha, organizado por agrupaciones territoriales.</span>
     </div>
   </section>
 
   <footer>
-    <span>Versión 0.4. Los datos no salen de este navegador: la oferta se guarda en él y el diagnóstico solo se lee para calcular la matriz (requisito R08).</span>
+    <span>Versión 0.5. Los datos no salen de este navegador: la oferta se guarda en él y el diagnóstico solo se lee para calcular la matriz (requisito R08).</span>
   </footer>
 </div>
 
@@ -230,7 +230,7 @@ const PERFIL = [ // por la respuesta C2 (personal TIC), regla D4
 const ETAPA0 = ['S-PR-08','S-DE-03','S-DE-04'];
 const ETAPA1 = ['S-PR-03','S-PR-07','S-DE-01','S-DE-02','S-RS-01'];
 // Regla P3: lista común de servicios por criticidad (primero los ligados a salvaguardas CIS IG1; después Recuperar y Proteger;
-// luego el resto), respetando las dependencias del catálogo. Cada servicio es una campaña que llega por lotes a las entidades con la brecha.
+// luego el resto), respetando las dependencias del catálogo. Cada servicio es una campaña que llega a las entidades con la brecha.
 const ORDEN = ['S-RC-01','S-PR-01','S-PR-02','S-PR-04','S-PR-05','S-PR-06','S-GV-02','S-GV-03','S-ID-01','S-ID-02','S-RC-02','S-RC-03','S-GV-04'];
 
 function ofertaEjemplo(){ const o={}; for(const s in SVC) o[s]={dx:DX_EJEMPLO.includes(s), cocs:COCS_CATALOGO.includes(s), ag:AG_EJEMPLO.includes(s)}; return o; }
@@ -262,7 +262,7 @@ function prestador(s, D, oferta){
     return n.length ? 'Acumulable: también lo presta '+n.join(' y ') : ''; };
   const j = (...x) => x.filter(Boolean).join('. ');
   const cert = (s==='S-GV-04' && (D.categoria===1||D.categoria===2)) ? 'La agencia certifica la conformidad (categoría media o alta)' : '';
-  if(o.dx && o.cocs && !acum) return {g:'dx', t:'Entidad supramunicipal', n:j('Ya lo presta; se revisa al vencer su contrato',cert)};
+  if(o.dx && o.cocs && !acum) return {g:'dx', t:'Entidad supramunicipal', n:j('Ya lo presta; se reconsidera cuando vence el contrato del servicio propio',cert)};
   if(o.dx) return {g:'dx', t:'Entidad supramunicipal', n:j('Ya lo presta',otros('dx'),cert)};
   if(o.cocs) return {g:'cocs', t:'COCS-EELL', n:j(tras,otros('cocs'),(tras&&acum&&o.ag)?(s==='S-ID-02'?'Mientras tanto, la agencia ya aporta su escáner':'Mientras tanto, la agencia ya lo presta'):'',cert)};
   if(o.ag) return {g:'cert', t:'Agencia o CERT autonómico', n:j('Lo ofrece la agencia',cert)};
@@ -481,7 +481,7 @@ function render(){
     <td>${f.brechas.length?f.brechas.map(q=>`<code>${q.id}</code><span class="gq">${esc(q.t)}</span>`).join(''):'<span class="gq">Sin brecha: llega a todas</span>'}</td>
     <td><span class="who ${f.prest.g}">${esc(f.prest.t)}</span>${f.prest.n?`<span class="who-note">${esc(f.prest.n)}</span>`:''}</td>
     <td>${esc(f.oper)}</td><td>${esc(f.cuando)}</td></tr>`;
-  const cab='<colgroup><col style="width:7%"><col style="width:20%"><col style="width:19%"><col style="width:19%"><col style="width:19%"><col style="width:16%"></colgroup><tr><th>Prioridad</th><th>Servicio</th><th>Brechas que cubre (A1)</th><th>Prestador (A2)</th><th>Operación (A4)</th><th>Cuándo (P1–P3)</th></tr>';
+  const cab='<colgroup><col style="width:7%"><col style="width:20%"><col style="width:19%"><col style="width:19%"><col style="width:19%"><col style="width:16%"></colgroup><tr><th>Prioridad</th><th>Servicio</th><th>Brechas que cubre (A1)</th><th>Prestador (A2)</th><th>Operación (A4)</th><th>Despliegue (P1–P3)</th></tr>';
   h+=`<div id="detalle"><hr class="sep"><h3>Detalle de la asignación</h3>`;
   h+= M.filas.length ? `<table class="mx">${cab}${M.filas.map(fila).join('')}</table>` : '';
   if(M.base.length) h+=`<h3 style="margin-top:10px">Base común (etapas 0 y 1)</h3><table class="mx">${cab}${M.base.map(fila).join('')}</table>`;
@@ -493,7 +493,7 @@ $('btn-csv').addEventListener('click',()=>{
   if(!ULTIMA){ status('Cargue antes un diagnóstico.'); return; }
   const nombre=$('ent-name').value.trim()||'Entidad local';
   const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
-  const rows=[['Entidad','Origen','Prioridad','Servicio','Nombre del servicio','Brechas','Prestador','Nota del prestador','Operación','Cuándo','Entidad supramunicipal','COCS-EELL','Agencia autonómica o CCN-CERT','Entidad local']];
+  const rows=[['Entidad','Origen','Prioridad','Servicio','Nombre del servicio','Brechas','Prestador','Nota del prestador','Operación','Despliegue','Entidad supramunicipal','COCS-EELL','Agencia autonómica o CCN-CERT','Entidad local']];
   for(const f of [...ULTIMA.filas,...ULTIMA.base]) rows.push([nombre,f.origen,f.prioridad===null?'':f.prioridad===0?'F0':f.prioridad,f.s,f.nombre,f.brechas.map(x=>x.id).join(' '),f.prest.t,f.prest.n,f.oper,f.cuando,f.roles.dx.t,f.roles.cocs.t,f.roles.cert.t,f.roles.ent.t]);
   descargar('matriz_'+nombre.replace(/[^\wÀ-ÿ-]+/g,'_')+'.csv','\ufeff'+rows.map(r=>r.map(q).join(';')).join('\r\n'),'text/csv');
 });
