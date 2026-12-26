@@ -9,7 +9,8 @@ Este repositorio acompaña al Trabajo Fin de Máster *«Estrategia para la impla
 | Carpeta | Qué contiene | Fase | En el TFM |
 |---|---|---|---|
 | [`cuestionario/`](cuestionario/) | Aplicación web del cuestionario de diagnóstico de madurez | Fase 1 (Diagnóstico) | Anexo A |
-| [`matriz/`](matriz/) | Aplicación web de la matriz de complementariedad | Fase 2 (Asignación) | Apartado 5.3 |
+| [`matriz/`](matriz/) | Aplicación web de la matriz de complementariedad | Fase 2 (Asignación) | Apartado 5.4 y Anexo D |
+| [`videos/`](videos/) | Vídeo de resumen de la metodología, en castellano y en catalán | — | Anexo G |
 
 Las dos aplicaciones se usan una detrás de otra: la entidad local responde el cuestionario, la entidad supramunicipal valida las respuestas y descarga el diagnóstico, y con ese fichero la aplicación de la matriz calcula qué servicios necesita la entidad, quién los presta y quién los opera.
 
@@ -33,11 +34,11 @@ También es una página HTML autocontenida, que funciona descargando `matriz/ind
 
 1. **Oferta de servicios en el territorio.** Se indica una sola vez qué servicios del catálogo presta ya la entidad supramunicipal, cuáles ofrece el COCS-EELL y cuáles ofrece la agencia o CERT autonómico. La oferta se puede descargar y volver a cargar.
 2. **Diagnóstico validado.** Se carga el fichero descargado del cuestionario. Si no está completamente validado, la aplicación avisa de que la matriz es provisional.
-3. **Matriz.** Muestra la matriz de complementariedad como en la Figura 8 del TFM: una fila por servicio y una columna por actor (entidad supramunicipal, COCS-EELL, agencia autonómica o CCN-CERT y entidad local), con el papel de cada uno (presta u opera, dirige, colabora o apoya, alternativa). Bajo cada servicio indica las brechas que cubre, su prioridad y cuándo se despliega. Aparte muestra la base común que reciben todas las entidades y, debajo, el detalle de la asignación. Se puede descargar en CSV (Excel) o imprimir en PDF.
+3. **Matriz.** Muestra la matriz de complementariedad como en la Figura 8 del TFM: una fila por servicio y una columna por actor (entidad supramunicipal, COCS-EELL, agencia autonómica o CCN-CERT y entidad local), con el papel de cada uno (presta u opera, dirige, colabora o apoya, alternativa). Bajo cada servicio indica las brechas que cubre, su prioridad y su lugar en el despliegue. Aparte muestra la base común que reciben todas las entidades y, debajo, el detalle de la asignación. Se puede descargar en CSV (Excel) o imprimir en PDF.
 
-- El cálculo aplica las reglas A1 a A5 del TFM (apartado 5.3 y Anexo D) y el momento de despliegue: etapas y campañas de la lista común (reglas P1 a P3). Las reglas están agrupadas y comentadas en el código, en el bloque `core`, separado de la interfaz.
+- El cálculo aplica las reglas A1 a A5 del TFM (apartado 5.4 y Anexo D) y el lugar de cada servicio en el despliegue: etapas y campañas de la lista común (reglas P1 a P3). Las reglas están agrupadas y comentadas en el código, en el bloque `core`, separado de la interfaz.
 - El prestador se decide con la oferta vigente en el territorio, no con los prestadores posibles del catálogo. En los servicios exclusivos hay un solo prestador (por orden: entidad supramunicipal, COCS-EELL, agencia); los acumulables (concienciación, avisos, gestión de incidentes y análisis de vulnerabilidades) los prestan todos los que los ofrecen.
-- El lote de cada entidad no se calcula aquí, porque depende del conjunto de entidades (fase 3).
+- La organización territorial de cada servicio (regla P5) no se calcula aquí: depende del territorio y de la capacidad de cada prestador, y forma parte del calendario.
 - Viene precargada con el municipio tipo y con la oferta de la Diputación Tipo del capítulo 6. Aplicada a las ocho entidades del escenario, produce las mismas 84 asignaciones que el cálculo publicado en el TFM.
 
 ## Privacidad
@@ -54,7 +55,15 @@ Las dos aplicaciones funcionan solo en el navegador de quien las usa: las respue
 | Matriz | 0.2 | 21/12/2026 | Matriz en cuadrícula por actor, como la Figura 8 del TFM, con el detalle de la asignación debajo; impresión en A4 apaisado; el CSV incluye el papel de cada actor. |
 | Matriz | 0.3 | 22/12/2026 | La agencia o CERT autonómico entra en la oferta del territorio como tercer prestador; servicios exclusivos y acumulables; la certificación del ENS (categoría media o alta) la hace la agencia. |
 | Matriz | 0.4 | 23/12/2026 | El momento de despliegue de cada servicio pasa de paquetes a una lista común por criticidad: cada servicio es una campaña que llega por lotes a las entidades que tienen la brecha. |
+| Matriz | 0.5 | 26/12/2026 | Sin lotes: cada servicio llega a las entidades que tienen la brecha, organizado por agrupaciones territoriales (regla P5); la regla A1 ya no habla de orden; la columna «Cuándo» pasa a «Despliegue». |
 
 ## Licencia
 
 MIT. Puede reutilizarse y adaptarse citando la fuente.
+
+## Vídeo de resumen
+
+Resume la metodología en unos cuatro minutos. Se envió al panel de expertos junto con el resumen escrito (Anexo G del TFM).
+
+- Castellano: https://barrutrade.github.io/misc2-el/videos/MISC2-EL_video_resumen_ES_10.mp4
+- Catalán: https://barrutrade.github.io/misc2-el/videos/MISC2-EL_video_resum_CA_10.mp4
