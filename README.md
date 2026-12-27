@@ -23,6 +23,8 @@ Es una página HTML autocontenida: no necesita servidor, instalación ni conexi�
 - 35 preguntas de madurez, agrupadas por las seis funciones de NIST CSF 2.0, y 6 preguntas de capacidad.
 - Cada pregunta indica su subcategoría CSF, su salvaguarda de los CIS Controls (marca IG1), la medida del ENS a título informativo y el servicio del catálogo que la mejora.
 - El resultado se calcula con las reglas D1 a D4 del TFM (apartado 5.3 y Anexo D). Las reglas están agrupadas y comentadas en el código, en el bloque «Reglas del diagnóstico».
+- El resultado muestra también el índice de avance hacia el objetivo, de 0 a 10: 10 × (preguntas en el nivel objetivo ÷ 35) (apartado 5.7). Es el punto de partida del seguimiento anual; no sustituye el nivel de cada función.
+- El nivel objetivo es, por defecto, el mínimo que fija la categoría ENS (regla D2). En la reevaluación anual, la entidad carga el fichero del año anterior y, si ya ha alcanzado su objetivo, puede fijar uno superior (regla C1); el selector nunca permite uno inferior.
 - Viene precargada con el municipio tipo (la EL-03 del escenario del capítulo 6); sus resultados coinciden con los publicados en el TFM.
 - Una vez validadas las respuestas, el botón «Descargar respuestas» genera el fichero JSON que usa la aplicación de la matriz.
 
@@ -51,11 +53,14 @@ Las dos aplicaciones funcionan solo en el navegador de quien las usa: las respue
 |---|---|---|---|
 | Cuestionario | 0.5 | 16/12/2026 | Las preguntas de madurez sin responder cuentan como 0 (guía del Anexo B); la importación comprueba el rango de cada respuesta; remisiones actualizadas a la numeración del TFM. |
 | Cuestionario | 0.6 | 24/12/2026 | Texto de presentación: el ejemplo precargado es «un municipio tipo de 1.200 habitantes». |
+| Cuestionario | 0.7 | 27/12/2026 | El resultado muestra el índice de avance hacia el objetivo (de 0 a 10, apartado 5.7) bajo el número de brechas; el perfil A dice que opera el prestador. |
+| Cuestionario | 0.8 | 27/12/2026 | Selector «Nivel objetivo»: por defecto, el mínimo de la categoría ENS; la entidad puede fijar uno superior en la reevaluación (regla C1), nunca inferior. Ayuda de la pregunta C6: con sistemas de categorías distintas, la más alta. |
 | Matriz | 0.1 | 20/12/2026 | Primera versión: oferta del territorio, carga del diagnóstico validado, matriz con las reglas A1 a A5 y exportación en CSV. |
 | Matriz | 0.2 | 21/12/2026 | Matriz en cuadrícula por actor, como la Figura 8 del TFM, con el detalle de la asignación debajo; impresión en A4 apaisado; el CSV incluye el papel de cada actor. |
 | Matriz | 0.3 | 22/12/2026 | La agencia o CERT autonómico entra en la oferta del territorio como tercer prestador; servicios exclusivos y acumulables; la certificación del ENS (categoría media o alta) la hace la agencia. |
 | Matriz | 0.4 | 23/12/2026 | El momento de despliegue de cada servicio pasa de paquetes a una lista común por criticidad: cada servicio es una campaña que llega por lotes a las entidades que tienen la brecha. |
 | Matriz | 0.5 | 26/12/2026 | Sin lotes: cada servicio llega a las entidades que tienen la brecha, organizado por agrupaciones territoriales (regla P5); la regla A1 ya no habla de orden; la columna «Cuándo» pasa a «Despliegue». |
+| Matriz | 0.6 | 27/12/2026 | La regla A4 explica quién opera: el prestador, salvo que la entidad tenga personal TIC propio. |
 
 ## Licencia
 
