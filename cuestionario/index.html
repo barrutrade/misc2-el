@@ -176,7 +176,7 @@ footer{color:var(--muted);font-size:13px;max-width:76ch;display:grid;gap:6px}
       </div>
       <div class="rules">
         <span><b>D1</b> Nivel de la función: la respuesta más baja de sus preguntas (una pregunta sin responder cuenta como 0), con el % de preguntas que ya superan ese nivel. La media se muestra solo como contraste.</span>
-        <span><b>D2</b> Objetivo según la categoría ENS: básica → MIL1, media → MIL2, alta → MIL3. Cada pregunta por debajo es una brecha.</span>
+        <span><b>D2</b> Objetivo mínimo según la categoría ENS: básica → MIL1, media → MIL2, alta → MIL3. La entidad puede fijar uno superior (regla C1). Cada pregunta por debajo es una brecha.</span>
         <span><b>D3</b> Orden: 1) salvaguardas CIS IG1; 2) mayor distancia al objetivo; 3) Recuperar y Proteger. Política y roles se abordan en la fase 0.</span>
         <span><b>Índice de avance</b> 10 × (preguntas en el nivel objetivo ÷ 35), con el mismo peso para todas (apartado 5.7). Es el punto de partida del seguimiento anual.</span>
         <span><b>D4</b> Perfil según el personal TIC; aviso si el soporte lo presta una empresa externa. <b>A5</b> Red provincial y adhesión al COCS-EELL.</span>
@@ -185,7 +185,7 @@ footer{color:var(--muted);font-size:13px;max-width:76ch;display:grid;gap:6px}
   </div>
 
   <footer>
-    <span>Versión 0.7 · 35 preguntas de madurez y 6 de capacidad. Los códigos de servicio (S-xx-nn) remiten al catálogo y las fichas del Anexo C; entre paréntesis, el servicio equivalente del COCS-EELL cuando existe.</span>
+    <span>Versión 0.8 · 35 preguntas de madurez y 6 de capacidad. Los códigos de servicio (S-xx-nn) remiten al catálogo y las fichas del Anexo C; entre paréntesis, el servicio equivalente del COCS-EELL cuando existe.</span>
     <span>Los resultados pertenecen a la entidad local; la entidad supramunicipal los trata de forma confidencial (requisito R08). Las respuestas, las marcas de validación y las evidencias solo se guardan en este navegador; para validar en otro equipo, use «Descargar respuestas» y «Cargar respuestas».</span>
   </footer>
 </div>
@@ -310,7 +310,7 @@ const CAP = [
  {id:'C3',q:'Conectividad',o:['Conectada a la red provincial','Solo acceso comercial a internet'],h:'Para qué sirve: decide si la protección del perímetro se presta de forma centralizada o en la propia entidad.'},
  {id:'C4',q:'Adhesión al COCS-EELL',o:['No adherida','Adherida a servicios de protección','Adherida a detección y respuesta'],h:'Para qué sirve: indica qué servicios del COCS-EELL tiene ya la entidad.'},
  {id:'C5',q:'Presupuesto de seguridad',o:['No existe','Gasto puntual','Partida estable'],h:'Informativo: no cambia el resultado.'},
- {id:'C6',q:'Categoría ENS de sus sistemas',o:['Básica','Media','Alta','Sin categorizar'],h:'Para qué sirve: fija el nivel que se exige a la entidad (básica → MIL1, media → MIL2, alta → MIL3). Sin categorizar: se toma la básica hasta que se categoricen (pregunta GV4).'}
+ {id:'C6',q:'Categoría ENS de sus sistemas',o:['Básica','Media','Alta','Sin categorizar'],h:'Para qué sirve: fija el nivel que se exige a la entidad (básica → MIL1, media → MIL2, alta → MIL3). Sin categorizar: se toma la básica hasta que se categoricen (pregunta GV4). Si sus sistemas tienen categorías distintas, indique la más alta.'}
 ];
 const PROFILE_OF_C2 = [0,1,1,2,3];
 const PROFILES = [
@@ -335,6 +335,9 @@ function build(){
     h += `<fieldset><legend><h3>${esc(c.q)}</h3></legend>` + c.o.map((o,i)=>
       `<label><input type="radio" name="${c.id}" id="${c.id}-${i}" value="${i}"> ${esc(o)}</label>`).join('') + (c.h?`<span class="hint">${esc(c.h)}</span>`:'') + `</fieldset>`;
   }
+  h += `<fieldset><legend><h3>Nivel objetivo</h3></legend>` + ['El mínimo que fija la categoría ENS','MIL2','MIL3'].map((o,i)=>
+      `<label><input type="radio" name="OBJ" id="OBJ-${i}" value="${i}"> ${o}</label>`).join('') +
+      `<span class="hint">Por defecto, el mínimo de la categoría ENS. Una entidad que ya ha alcanzado su objetivo puede fijar uno superior, de acuerdo con la entidad supramunicipal (regla C1); nunca uno inferior al mínimo.</span></fieldset>`;
   h += `</div></section>`;
   for(const f of FUNCS){
     h += `<section class="block" id="f-${f.id}"><div class="block-head"><span class="code">${f.id}</span><h2>${f.name}</h2><span class="score" id="sc-${f.id}">–</span></div>
@@ -354,7 +357,7 @@ function build(){
   main.innerHTML = h;
 }
 function applyAnswers(){
-  document.querySelectorAll('#form input[type=radio]').forEach(i=>{ i.checked = A[i.name]===+i.value; });
+  document.querySelectorAll('#form input[type=radio]').forEach(i=>{ i.checked = (i.name==='OBJ' ? (A.OBJ||0) : A[i.name])===+i.value; });
   for(const q of Q){ const v=V[q.id]||{}; document.getElementById('v-'+q.id).checked=!!v.ok; document.getElementById('e-'+q.id).value=v.ev||""; }
 }
 function valWarn(q){
@@ -369,7 +372,9 @@ function valWarn(q){
 const val = q => A[q.id] ?? 0;
 const anyAnswer = () => Q.some(q=>A[q.id]!==undefined);
 // D2: nivel objetivo según la categoría ENS (C6). Básica o sin categorizar → MIL1; media → MIL2; alta → MIL3.
-function target(){ const c=A.C6; return c===1?2:c===2?3:1; }
+function targetMin(){ const c=A.C6; return c===1?2:c===2?3:1; }
+// C1: la entidad puede fijar un objetivo superior al mínimo de su categoría, nunca inferior.
+function target(){ const o=A.OBJ?A.OBJ+1:0; return Math.max(targetMin(), o); }
 // D1: nivel de la función = respuesta más baja; progreso = preguntas por encima de ese nivel / preguntas de la función.
 function fnLevel(fid){
   const qs = Q.filter(q=>q.f===fid), done = qs.filter(q=>A[q.id]!==undefined).length;
@@ -463,7 +468,8 @@ function radar(R,T){
 function profile(){
   const el=document.getElementById('profile'), rows=[], NA='<span class="note">Sin responder.</span>';
   const T=target();
-  rows.push(['Nivel exigido', A.C6===undefined ? `MIL1 <small>Categoría ENS sin responder: se toma la básica.</small>` : `MIL${T} <small>Categoría ENS ${['básica','media','alta','sin categorizar (se toma la básica)'][A.C6]}.</small>`]);
+  const cat6 = A.C6===undefined ? 'sin responder (se toma la básica)' : ['básica','media','alta','sin categorizar (se toma la básica)'][A.C6];
+  rows.push(['Nivel exigido', T>targetMin() ? `MIL${T} <small>Objetivo fijado por la entidad (regla C1). El mínimo de su categoría ENS (${cat6}) es MIL${targetMin()}.</small>` : `MIL${T} <small>Mínimo de la categoría ENS: ${cat6}.</small>`]);
   if(A.C2===undefined) rows.push(['Perfil', NA]);
   else { const P=PROFILES[PROFILE_OF_C2[A.C2]]; rows.push(['Perfil', `${P.k} · ${P.n} <small>${esc(P.d)}</small>`+(A.C2===1?`<span class="warnbox" style="display:block;margin-top:6px">Soporte de una empresa externa: puede frenar la adopción de los servicios compartidos. Debe figurar en la matriz con un papel definido y obligaciones de colaboración en su contrato.</span>`:'')]); }
   rows.push(['Perímetro', A.C3===undefined ? NA : A.C3===0 ? 'Centralizado <small>Conectada a la red provincial: el perímetro y el filtrado los presta la entidad supramunicipal.</small>' : 'Despliegue local <small>Sin red provincial: los servicios de perímetro se instalan en la entidad.</small>']);
@@ -516,7 +522,7 @@ document.getElementById('file-import').addEventListener('change', async ev=>{
     const d=JSON.parse(await f.text());
     if(!d || d.formato!=='misc2el-anexoA' || typeof d.respuestas!=='object') throw 0;
     // Rango válido de cada pregunta: 0–3 en las de madurez; en las de capacidad, una de sus opciones.
-    const max={}; Q.forEach(q=>{ max[q.id]=3; }); CAP.forEach(c=>{ max[c.id]=c.o.length-1; });
+    const max={}; Q.forEach(q=>{ max[q.id]=3; }); CAP.forEach(c=>{ max[c.id]=c.o.length-1; }); max.OBJ=2;
     const nA={}, nV={}; let skipped=0;
     for(const [k,v] of Object.entries(d.respuestas)){ if(k in max && Number.isInteger(v) && v>=0 && v<=max[k]) nA[k]=v; else skipped++; }
     for(const [k,v] of Object.entries(d.validacion||{})) if(k in max && v && typeof v==='object') nV[k]={ok:!!v.ok, ev:String(v.ev||'').slice(0,500)};
