@@ -55,12 +55,14 @@ Las dos aplicaciones funcionan solo en el navegador de quien las usa: las respue
 | Cuestionario | 0.6 | 24/12/2026 | Texto de presentación: el ejemplo precargado es «un municipio tipo de 1.200 habitantes». |
 | Cuestionario | 0.7 | 27/12/2026 | El resultado muestra el índice de avance hacia el objetivo (de 0 a 10, apartado 5.7) bajo el número de brechas; el perfil A dice que opera el prestador. |
 | Cuestionario | 0.8 | 27/12/2026 | Selector «Nivel objetivo»: por defecto, el mínimo de la categoría ENS; la entidad puede fijar uno superior en la reevaluación (regla C1), nunca inferior. Ayuda de la pregunta C6: con sistemas de categorías distintas, la más alta. |
+| Cuestionario | 0.9 | 28/12/2026 | Tramos de población alineados con la Ley 7/1985 (menos de 20.000 habitantes; de 20.000 a 50.000). |
 | Matriz | 0.1 | 20/12/2026 | Primera versión: oferta del territorio, carga del diagnóstico validado, matriz con las reglas A1 a A5 y exportación en CSV. |
 | Matriz | 0.2 | 21/12/2026 | Matriz en cuadrícula por actor, como la Figura 8 del TFM, con el detalle de la asignación debajo; impresión en A4 apaisado; el CSV incluye el papel de cada actor. |
 | Matriz | 0.3 | 22/12/2026 | La agencia o CERT autonómico entra en la oferta del territorio como tercer prestador; servicios exclusivos y acumulables; la certificación del ENS (categoría media o alta) la hace la agencia. |
 | Matriz | 0.4 | 23/12/2026 | El momento de despliegue de cada servicio pasa de paquetes a una lista común por criticidad: cada servicio es una campaña que llega por lotes a las entidades que tienen la brecha. |
 | Matriz | 0.5 | 26/12/2026 | Sin lotes: cada servicio llega a las entidades que tienen la brecha, organizado por agrupaciones territoriales (regla P5); la regla A1 ya no habla de orden; la columna «Cuándo» pasa a «Despliegue». |
 | Matriz | 0.6 | 27/12/2026 | La regla A4 explica quién opera: el prestador, salvo que la entidad tenga personal TIC propio. |
+| Matriz | 0.7 | 28/12/2026 | Aviso de continuidad: menos de 20.000 habitantes / 20.000 o más. |
 
 ## Licencia
 
