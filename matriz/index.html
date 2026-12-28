@@ -144,7 +144,7 @@ footer{color:var(--muted);font-size:13px;display:grid;gap:6px;max-width:90ch}
   </section>
 
   <footer>
-    <span>Versión 0.7. Los datos no salen de este navegador: la oferta se guarda en él y el diagnóstico solo se lee para calcular la matriz (requisito R08).</span>
+    <span>Versión 0.8. Los datos no salen de este navegador: la oferta se guarda en él y el diagnóstico solo se lee para calcular la matriz (requisito R08).</span>
   </footer>
 </div>
 
@@ -191,12 +191,12 @@ const Q = [
  ['GV2','GV','Roles de seguridad designados','—','S-GV-01',1],
  ['GV3','GV','Análisis de riesgos','—','S-GV-02'],
  ['GV4','GV','Categorización y cumplimiento del ENS','—','S-GV-04'],
- ['GV5','GV','Requisitos de seguridad en los contratos TIC','15.1','S-GV-03'],
+ ['GV5','GV','Requisitos de seguridad en los contratos TIC','15.4','S-GV-03'],
  ['GV6','GV','Informe anual del estado de la seguridad (INES)','—','S-GV-04'],
  ['ID1','ID','Inventario de equipos y servidores','1.1','S-ID-01'],
  ['ID2','ID','Inventario de aplicaciones y servicios','2.1','S-ID-01'],
  ['ID3','ID','Servicios y datos críticos identificados','3.1','S-GV-02'],
- ['ID4','ID','Análisis periódico de vulnerabilidades','7.1','S-ID-02'],
+ ['ID4','ID','Análisis periódico de vulnerabilidades','7.6','S-ID-02'],
  ['ID5','ID','Auditorías o pruebas de seguridad','—','S-ID-03'],
  ['ID6','ID','Recepción de avisos de amenazas','—','S-DE-04'],
  ['PR1','PR','Configuración segura de referencia','4.1','S-PR-01'],
@@ -212,7 +212,7 @@ const Q = [
  ['DE3','DE','Cobertura de la monitorización','—','S-DE-02'],
  ['DE4','DE','Vigilancia de suplantaciones y credenciales','—','S-DE-03'],
  ['DE5','DE','Búsqueda proactiva de amenazas','—','S-DE-02'],
- ['RS1','RS','Procedimiento de gestión de incidentes','17.3','S-RS-01'],
+ ['RS1','RS','Procedimiento de gestión de incidentes','17.4','S-RS-01'],
  ['RS2','RS','Escalado de incidentes definido','17.1–17.2','S-RS-01'],
  ['RS3','RS','Notificación al CERT competente','—','S-RS-01'],
  ['RS4','RS','Contención y análisis forense','—','S-RS-02'],
@@ -230,8 +230,8 @@ const PERFIL = [ // por la respuesta C2 (personal TIC), regla D4
 const ETAPA0 = ['S-PR-08','S-DE-03','S-DE-04'];
 const ETAPA1 = ['S-PR-03','S-PR-07','S-DE-01','S-DE-02','S-RS-01'];
 // Regla P3: lista común de servicios por criticidad (primero los ligados a salvaguardas CIS IG1; después Recuperar y Proteger;
-// luego el resto), respetando las dependencias del catálogo. Cada servicio es una campaña que llega a las entidades con la brecha.
-const ORDEN = ['S-RC-01','S-PR-01','S-PR-02','S-PR-04','S-PR-05','S-PR-06','S-GV-02','S-GV-03','S-ID-01','S-ID-02','S-RC-02','S-RC-03','S-GV-04'];
+// luego el resto; dentro de cada grupo, Recuperar, Proteger y el resto, en el orden del catálogo), respetando las dependencias del catálogo. Cada servicio es una campaña que llega a las entidades con la brecha.
+const ORDEN = ['S-RC-01','S-PR-01','S-PR-02','S-PR-04','S-PR-05','S-PR-06','S-GV-02','S-ID-01','S-RC-02','S-RC-03','S-GV-03','S-GV-04','S-ID-02'];
 
 function ofertaEjemplo(){ const o={}; for(const s in SVC) o[s]={dx:DX_EJEMPLO.includes(s), cocs:COCS_CATALOGO.includes(s), ag:AG_EJEMPLO.includes(s)}; return o; }
 
@@ -354,7 +354,7 @@ function matriz(A, oferta){
   D.g0.forEach(x=>add(x,true));
   D.g.forEach(x=>add(x,false));
   for(const f of filas){ f.prest=prestador(f.s,D,oferta); f.oper=operacion(f.s,D); f.cuando=cuando(f.s); f.roles=roles(f.s,D,oferta); }
-  const base = [...ETAPA0,...ETAPA1].filter(s=>!(s in idx)).map(s=>({s, nombre:SVC[s], brechas:[], prioridad:null, origen:'Base común',
+  const base = [...ETAPA0,...ETAPA1,'S-ID-03'].filter(s=>!(s in idx)).map(s=>({s, nombre:SVC[s], brechas:[], prioridad:null, origen:s==='S-ID-03'?'Campaña anual':'Base común',
     prest:prestador(s,D,oferta), oper:operacion(s,D), cuando:cuando(s), roles:roles(s,D,oferta)}));
   const avisos=[];
   if(D.adhesion===0) avisos.push(['No está adherida al COCS-EELL: adherirse es su primera acción (regla A5); hasta entonces, los servicios del COCS-EELL quedan pendientes.','']);
@@ -474,7 +474,7 @@ function render(){
   };
   const leyenda=`<div class="glegend"><span><i style="background:#4196CC;border-color:#4196CC"></i>Presta u opera</span><span><i style="background:#23577A;border-color:#23577A"></i>Dirige</span><span><i style="background:#D6E6F2"></i>Colabora o apoya</span><span><i style="background:#E8ECEF"></i>Alternativa</span></div>`;
   h+= M.filas.length ? `<h3>Servicios que necesita por sus brechas</h3>${grid(M.filas)}` : '<p class="empty">La entidad no tiene brechas respecto a su nivel exigido.</p>';
-  if(M.base.length) h+=`<h3>Base común que recibe además (etapas 0 y 1)</h3>${grid(M.base)}`;
+  if(M.base.length) h+=`<h3>Base común y campaña anual que recibe además (etapas 0 y 1 y pruebas de seguridad)</h3>${grid(M.base)}`;
   h+=leyenda;
   const fila=(f)=>`<tr><td class="prio">${f.prioridad===null?'—':f.prioridad===0?'F0':f.prioridad}</td>
     <td><code>${f.s}</code> ${esc(f.nombre)}</td>
@@ -484,7 +484,7 @@ function render(){
   const cab='<colgroup><col style="width:7%"><col style="width:20%"><col style="width:19%"><col style="width:19%"><col style="width:19%"><col style="width:16%"></colgroup><tr><th>Prioridad</th><th>Servicio</th><th>Brechas que cubre (A1)</th><th>Prestador (A2)</th><th>Operación (A4)</th><th>Despliegue (P1–P3)</th></tr>';
   h+=`<div id="detalle"><hr class="sep"><h3>Detalle de la asignación</h3>`;
   h+= M.filas.length ? `<table class="mx">${cab}${M.filas.map(fila).join('')}</table>` : '';
-  if(M.base.length) h+=`<h3 style="margin-top:10px">Base común (etapas 0 y 1)</h3><table class="mx">${cab}${M.base.map(fila).join('')}</table>`;
+  if(M.base.length) h+=`<h3 style="margin-top:10px">Base común (etapas 0 y 1) y campaña anual</h3><table class="mx">${cab}${M.base.map(fila).join('')}</table>`;
   h+=`<div class="legend" style="margin-top:8px"><span><span class="who dx">Entidad supramunicipal</span></span><span><span class="who cocs">COCS-EELL</span></span><span><span class="who cert">Agencia o CERT</span></span><span>Prioridad: orden de la primera brecha que cubre (regla D3); F0, fase 0.</span></div></div>`;
   $('result').innerHTML=h;
 }
