@@ -65,6 +65,9 @@ Las dos aplicaciones funcionan solo en el navegador de quien las usa: las respue
 | Matriz | 0.6 | 27/12/2026 | La regla A4 explica quién opera: el prestador, salvo que la entidad tenga personal TIC propio. |
 | Matriz | 0.7 | 28/12/2026 | Aviso de continuidad: menos de 20.000 habitantes / 20.000 o más. |
 | Matriz | 0.8 | 28/12/2026 | Lista común (P3) reordenada con las salvaguardas CIS revisadas; las pruebas de seguridad (S-ID-03) aparecen en todas las entidades como campaña anual. |
+| Cuestionario | 0.11 | 28/12/2026 | Una respuesta modificada pierde su validación y debe volver a validarse. |
+| Matriz | 0.9 | 28/12/2026 | Aplica el objetivo superior fijado por la entidad (C1); el perímetro sin red provincial se asigna entre quienes lo ofrecen en la entidad (A5 antes que A2); los servicios sin oferta se marcan «Lo cubre o lo planifica»; una respuesta vacía no cuenta como validada. |
+| Matriz | 0.10 | 28/12/2026 | Al importar otra entidad, el nombre se actualiza si lo había puesto la aplicación (no si lo escribió el usuario), y el CSV sale con el nombre correcto. |
 
 ## Licencia
 
@@ -74,5 +77,5 @@ MIT. Puede reutilizarse y adaptarse citando la fuente.
 
 Resume la metodología en unos cuatro minutos. Se envió al panel de expertos junto con el resumen escrito (Anexo G del TFM).
 
-- Castellano: https://barrutrade.github.io/misc2-el/videos/MISC2-EL_video_resumen_ES_10.mp4
-- Catalán: https://barrutrade.github.io/misc2-el/videos/MISC2-EL_video_resum_CA_10.mp4
+- Castellano: https://barrutrade.github.io/misc2-el/videos/MISC2-EL_video_resumen_ES_12.mp4
+- Catalán: https://barrutrade.github.io/misc2-el/videos/MISC2-EL_video_resum_CA_12.mp4
