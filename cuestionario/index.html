@@ -185,7 +185,7 @@ footer{color:var(--muted);font-size:13px;max-width:76ch;display:grid;gap:6px}
   </div>
 
   <footer>
-    <span>Versión 0.8 · 35 preguntas de madurez y 6 de capacidad. Los códigos de servicio (S-xx-nn) remiten al catálogo y las fichas del Anexo C; entre paréntesis, el servicio equivalente del COCS-EELL cuando existe.</span>
+    <span>Versión 0.9 · 35 preguntas de madurez y 6 de capacidad. Los códigos de servicio (S-xx-nn) remiten al catálogo y las fichas del Anexo C; entre paréntesis, el servicio equivalente del COCS-EELL cuando existe.</span>
     <span>Los resultados pertenecen a la entidad local; la entidad supramunicipal los trata de forma confidencial (requisito R08). Las respuestas, las marcas de validación y las evidencias solo se guardan en este navegador; para validar en otro equipo, use «Descargar respuestas» y «Cargar respuestas».</span>
   </footer>
 </div>
@@ -305,7 +305,7 @@ const Q = [
 ];
 Q.forEach(q=>{ q.ig1 = q.cis.split('–')[0]!=='—' && IG1.has(q.cis.split('–')[0]); });
 const CAP = [
- {id:'C1',q:'Población',o:['Hasta 500','501–2.000','2.001–5.000','5.001–10.000','10.001–20.000','20.001–50.000','Más de 50.000'],h:'Para qué sirve: priorizar y decidir quién asume los servicios cuando terminen las licencias del COCS-EELL.'},
+ {id:'C1',q:'Población',o:['Hasta 500','501–2.000','2.001–5.000','5.001–10.000','10.001–19.999','20.000–50.000','Más de 50.000'],h:'Para qué sirve: priorizar y decidir quién asume los servicios cuando terminen las licencias del COCS-EELL.'},
  {id:'C2',q:'Personal TIC',o:['Ninguno','Empresa informática externa','Técnico compartido público (consejo comarcal o diputación)','Técnico TIC propio','Departamento TIC'],h:'Para qué sirve: fija el perfil de la entidad, es decir, quién opera los servicios.'},
  {id:'C3',q:'Conectividad',o:['Conectada a la red provincial','Solo acceso comercial a internet'],h:'Para qué sirve: decide si la protección del perímetro se presta de forma centralizada o en la propia entidad.'},
  {id:'C4',q:'Adhesión al COCS-EELL',o:['No adherida','Adherida a servicios de protección','Adherida a detección y respuesta'],h:'Para qué sirve: indica qué servicios del COCS-EELL tiene ya la entidad.'},
@@ -474,7 +474,7 @@ function profile(){
   else { const P=PROFILES[PROFILE_OF_C2[A.C2]]; rows.push(['Perfil', `${P.k} · ${P.n} <small>${esc(P.d)}</small>`+(A.C2===1?`<span class="warnbox" style="display:block;margin-top:6px">Soporte de una empresa externa: puede frenar la adopción de los servicios compartidos. Debe figurar en la matriz con un papel definido y obligaciones de colaboración en su contrato.</span>`:'')]); }
   rows.push(['Perímetro', A.C3===undefined ? NA : A.C3===0 ? 'Centralizado <small>Conectada a la red provincial: el perímetro y el filtrado los presta la entidad supramunicipal.</small>' : 'Despliegue local <small>Sin red provincial: los servicios de perímetro se instalan en la entidad.</small>']);
   rows.push(['COCS-EELL', A.C4===undefined ? NA : A.C4===0 ? 'No adherida <small>Adherirse es la primera acción.</small>' : A.C4===1 ? 'Adherida a servicios de protección' : 'Adherida a detección y respuesta']);
-  rows.push(['Continuidad', A.C1===undefined ? NA : A.C1<=4 ? 'Entidad supramunicipal <small>Hasta 20.000 habitantes: al terminar las licencias del COCS-EELL, la entidad supramunicipal asume los servicios.</small>' : 'Alternativa propia <small>Más de 20.000 habitantes: la entidad planifica su alternativa al terminar las licencias del COCS-EELL.</small>']);
+  rows.push(['Continuidad', A.C1===undefined ? NA : A.C1<=4 ? 'Entidad supramunicipal <small>Menos de 20.000 habitantes: al terminar las licencias del COCS-EELL, la entidad supramunicipal asume los servicios.</small>' : 'Alternativa propia <small>20.000 habitantes o más: la entidad planifica su alternativa al terminar las licencias del COCS-EELL.</small>']);
   rows.push(['Presupuesto', A.C5===undefined ? NA : ['No existe','Gasto puntual','Partida estable'][A.C5]+' <small>Informativo.</small>']);
   el.innerHTML='<strong>Resultado de capacidad</strong><dl>'+rows.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')+'</dl>';
 }
