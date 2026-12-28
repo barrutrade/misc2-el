@@ -177,7 +177,7 @@ footer{color:var(--muted);font-size:13px;max-width:76ch;display:grid;gap:6px}
       <div class="rules">
         <span><b>D1</b> Nivel de la función: la respuesta más baja de sus preguntas (una pregunta sin responder cuenta como 0), con el % de preguntas que ya superan ese nivel. La media se muestra solo como contraste.</span>
         <span><b>D2</b> Objetivo mínimo según la categoría ENS: básica → MIL1, media → MIL2, alta → MIL3. La entidad puede fijar uno superior (regla C1). Cada pregunta por debajo es una brecha.</span>
-        <span><b>D3</b> Orden: 1) salvaguardas CIS IG1; 2) mayor distancia al objetivo; 3) Recuperar y Proteger. Política y roles se abordan en la fase 0.</span>
+        <span><b>D3</b> Orden: 1) salvaguardas CIS IG1; 2) mayor distancia al objetivo; 3) Recuperar, después Proteger; 4) orden del cuestionario. Política y roles se abordan en la fase 0.</span>
         <span><b>Índice de avance</b> 10 × (preguntas en el nivel objetivo ÷ 35), con el mismo peso para todas (apartado 5.7). Es el punto de partida del seguimiento anual.</span>
         <span><b>D4</b> Perfil según el personal TIC; aviso si el soporte lo presta una empresa externa. <b>A5</b> Red provincial y adhesión al COCS-EELL.</span>
       </div>
@@ -185,7 +185,7 @@ footer{color:var(--muted);font-size:13px;max-width:76ch;display:grid;gap:6px}
   </div>
 
   <footer>
-    <span>Versión 0.9 · 35 preguntas de madurez y 6 de capacidad. Los códigos de servicio (S-xx-nn) remiten al catálogo y las fichas del Anexo C; entre paréntesis, el servicio equivalente del COCS-EELL cuando existe.</span>
+    <span>Versión 0.10 · 35 preguntas de madurez y 6 de capacidad. Los códigos de servicio (S-xx-nn) remiten al catálogo y las fichas del Anexo C; entre paréntesis, el servicio equivalente del COCS-EELL cuando existe.</span>
     <span>Los resultados pertenecen a la entidad local; la entidad supramunicipal los trata de forma confidencial (requisito R08). Las respuestas, las marcas de validación y las evidencias solo se guardan en este navegador; para validar en otro equipo, use «Descargar respuestas» y «Cargar respuestas».</span>
   </footer>
 </div>
@@ -235,7 +235,7 @@ const Q = [
   l:['Nunca.','Valoración informal, sin método.','Análisis con metodología (MAGERIT/PILAR) en los últimos tres años.','Análisis vigente que orienta un plan de tratamiento aprobado.']},
  {id:'GV4',f:'GV',q:'¿Los sistemas están categorizados según el ENS y se conoce su grado de cumplimiento?',csf:'GV.OC-03',ens:'Anexo I · art. 38',cis:'—',svc:'S-GV-04',
   l:['No se ha categorizado ningún sistema.','Categorización informal o parcial.','Sistemas categorizados y declaración de aplicabilidad elaborada.','Conformidad declarada o certificada (autoevaluación o auditoría).']},
- {id:'GV5',f:'GV',q:'¿Los contratos con proveedores TIC incluyen requisitos de seguridad?',csf:'GV.SC-05',ens:'op.ext.1',cis:'15.1',svc:'S-GV-03',
+ {id:'GV5',f:'GV',q:'¿Los contratos con proveedores TIC incluyen requisitos de seguridad?',csf:'GV.SC-05',ens:'op.ext.1',cis:'15.4',svc:'S-GV-03',
   l:['Ninguno.','Algún contrato, sin criterio común.','Cláusulas de seguridad y conformidad ENS en los contratos relevantes.','Cláusulas exigidas y verificadas durante la ejecución.']},
  {id:'GV6',f:'GV',q:'¿Se informa anualmente del estado de la seguridad (INES) y se usa para mejorar?',csf:'GV.OV-01',ens:'Art. 32',cis:'—',svc:'S-GV-04',
   l:['No se informa.','Se informa de forma parcial o irregular.','Se informa cada año en INES.','Los resultados alimentan un plan de mejora aprobado.']},
@@ -246,7 +246,7 @@ const Q = [
   l:['No existe.','Se conocen las aplicaciones principales, sin registro.','Inventario documentado con responsable y proveedor.','Inventario mantenido y vinculado a los contratos.']},
  {id:'ID3',f:'ID',q:'¿Se sabe qué servicios y datos son críticos (atención ciudadana, padrón, nóminas, datos personales)?',csf:'ID.AM-05',ens:'Anexo I',cis:'3.1',svc:'S-GV-02',
   l:['No se ha valorado.','Se intuye, sin documentar.','Activos y servicios valorados por criticidad.','La criticidad se usa para priorizar parches, copias y monitorización.']},
- {id:'ID4',f:'ID',q:'¿Se analizan periódicamente las vulnerabilidades de los sistemas expuestos a internet?',csf:'ID.RA-01',ens:'op.exp.4',cis:'7.1',obs:true,svc:'S-ID-02',
+ {id:'ID4',f:'ID',q:'¿Se analizan periódicamente las vulnerabilidades de los sistemas expuestos a internet?',csf:'ID.RA-01',ens:'op.exp.4',cis:'7.6',obs:true,svc:'S-ID-02',
   l:['Nunca.','Puntualmente, sin periodicidad.','Escaneo periódico con informe.','Escaneo continuo, priorizado por riesgo y con seguimiento de la corrección.']},
  {id:'ID5',f:'ID',q:'¿Se realizan auditorías o pruebas de seguridad (caja negra, gris o blanca, análisis de código)?',csf:'ID.IM-02',ens:'Art. 31',cis:'—',svc:'S-ID-03',
   l:['Nunca.','Alguna revisión puntual.','Auditoría o prueba de seguridad (caja negra, gris o blanca) en los dos últimos años.','Programa anual de pruebas con corrección verificada de los hallazgos.']},
@@ -281,7 +281,7 @@ const Q = [
  {id:'DE5',f:'DE',q:'¿Se realiza búsqueda proactiva de amenazas (threat hunting)?',csf:'DE.AE-02',ens:'op.mon.3',cis:'—',obs:true,svc:'S-DE-02',
   l:['No.','Excepcionalmente, tras un incidente.','Campañas periódicas sobre la telemetría del EDR.','Programa continuo basado en hipótesis e inteligencia.']},
 
- {id:'RS1',f:'RS',q:'¿Existe un procedimiento de gestión de incidentes?',csf:'RS.MA-01',ens:'op.exp.7',cis:'17.3',svc:'S-RS-01',
+ {id:'RS1',f:'RS',q:'¿Existe un procedimiento de gestión de incidentes?',csf:'RS.MA-01',ens:'op.exp.7',cis:'17.4',svc:'S-RS-01',
   l:['No.','Se improvisa en cada caso.','Procedimiento documentado y conocido.','Procedimiento con playbooks por tipo de incidente y revisado.']},
  {id:'RS2',f:'RS',q:'¿Está definido quién decide, quién actúa y a quién se escala un incidente?',csf:'RS.MA-04',ens:'op.exp.7',cis:'17.1–17.2',svc:'S-RS-01',
   l:['No está definido.','Se sabe de forma informal.','Contactos y escalado documentados (entidad, prestadores y CERT competente).','Escalado probado, con suplentes y disponibilidad fuera de horario.']},
@@ -295,7 +295,7 @@ const Q = [
  {id:'RC1',f:'RC',q:'¿Se hacen copias de seguridad automáticas de los datos y sistemas críticos?',csf:'PR.DS-11',ens:'mp.info.6',cis:'11.2',obs:true,svc:'S-RC-01',
   l:['No.','Manuales o parciales.','Automáticas de todos los sistemas críticos.','Automáticas, supervisadas y con alertas de fallo.']},
  {id:'RC2',f:'RC',q:'¿Hay al menos una copia aislada de la red o inmutable?',csf:'PR.DS-11',ens:'mp.info.6',cis:'11.4',obs:true,svc:'S-RC-01',
-  l:['No; todas las copias son accesibles desde la red.','Copia externa ocasional.','Copia aislada o inmutable periódica.','Copia inmutable automática con retención definida.']},
+  l:['No; todas las copias son accesibles desde la red.','Copia ocasional aislada de la red o inmutable.','Copia aislada o inmutable periódica.','Copia inmutable automática con retención definida.']},
  {id:'RC3',f:'RC',q:'¿Se prueba la restauración de las copias?',csf:'RC.RP-03',ens:'mp.info.6 · op.cont.3',cis:'11.5',svc:'S-RC-01',
   l:['Nunca.','Solo cuando hay que recuperar algo.','Pruebas periódicas documentadas.','Pruebas periódicas con tiempos de recuperación medidos.']},
  {id:'RC4',f:'RC',q:'¿Existe un plan de continuidad o de recuperación de los servicios críticos?',csf:'RC.RP-01',ens:'op.cont.2',cis:'—',svc:'S-RC-02',
