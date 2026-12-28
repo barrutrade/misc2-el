@@ -144,7 +144,7 @@ footer{color:var(--muted);font-size:13px;display:grid;gap:6px;max-width:90ch}
   </section>
 
   <footer>
-    <span>Versión 0.6. Los datos no salen de este navegador: la oferta se guarda en él y el diagnóstico solo se lee para calcular la matriz (requisito R08).</span>
+    <span>Versión 0.7. Los datos no salen de este navegador: la oferta se guarda en él y el diagnóstico solo se lee para calcular la matriz (requisito R08).</span>
   </footer>
 </div>
 
@@ -364,7 +364,7 @@ function matriz(A, oferta){
   avisos.push(['Los incidentes graves los dirige siempre el CERT competente (regla A3).','info']);
   if([...filas,...base].some(f=>ACUMULABLES.includes(f.s) && Object.values(f.roles).filter(c=>c.r==='presta'||(f.s==='S-ID-02'&&c.r==='colabora')).length>1))
     avisos.push(['Servicios acumulables (concienciación, avisos, gestión de incidentes y análisis de vulnerabilidades): los prestan todos los que los ofrecen, y la entidad supramunicipal coordina el calendario para no saturar a la entidad (regla A2).','info']);
-  if(D.poblacion!==undefined) avisos.push([D.poblacion<=4 ? 'Hasta 20.000 habitantes: al terminar las licencias del COCS-EELL, la entidad supramunicipal asumirá sus servicios.' : 'Más de 20.000 habitantes: al terminar las licencias del COCS-EELL, la entidad planificará su alternativa con el apoyo de la entidad supramunicipal.','info']);
+  if(D.poblacion!==undefined) avisos.push([D.poblacion<=4 ? 'Menos de 20.000 habitantes: al terminar las licencias del COCS-EELL, la entidad supramunicipal asumirá sus servicios.' : '20.000 habitantes o más: al terminar las licencias del COCS-EELL, la entidad planificará su alternativa con el apoyo de la entidad supramunicipal.','info']);
   return {D, filas, base, avisos};
 }
 </script>
