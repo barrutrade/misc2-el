@@ -144,7 +144,7 @@ footer{color:var(--muted);font-size:13px;display:grid;gap:6px;max-width:90ch}
   </section>
 
   <footer>
-    <span>Versión 0.9. Los datos no salen de este navegador: la oferta se guarda en él y el diagnóstico solo se lee para calcular la matriz (requisito R08).</span>
+    <span>Versión 0.10. Los datos no salen de este navegador: la oferta se guarda en él y el diagnóstico solo se lee para calcular la matriz (requisito R08).</span>
   </footer>
 </div>
 
@@ -388,6 +388,7 @@ let A = null, V = null, origen = '';
 function cargarOferta(){ try{ const o=JSON.parse(localStorage.getItem(KO)||'null'); return o&&typeof o==='object'?o:null; }catch(e){ return null; } }
 function guardarOferta(){ try{ localStorage.setItem(KO, JSON.stringify(OFERTA)); }catch(e){} }
 function status(t){ const s=$('status'); s.textContent=t; clearTimeout(status.t); status.t=setTimeout(()=>{s.textContent='';},5000); }
+let nombreAuto='';
 function descargar(nombre, contenido, tipo){
   const url=URL.createObjectURL(new Blob([contenido],{type:tipo}));
   const a=document.createElement('a'); a.href=url; a.download=nombre; document.body.appendChild(a); a.click(); a.remove();
@@ -434,7 +435,8 @@ $('file-diag').addEventListener('change',async ev=>{
     const nA={};
     for(const [k,v] of Object.entries(d.respuestas)) if(Number.isInteger(v) && v>=0 && v<=6) nA[k]=v;
     A=nA; V=d.validacion||{}; origen=f.name;
-    if(!$('ent-name').value || $('ent-name').value==='Municipio tipo (ejemplo)') $('ent-name').value=f.name.replace(/\.json$/i,'');
+    // El nombre se sustituye si estaba vacío o si lo puso la propia aplicación (ejemplo o importación anterior); no si lo escribió el usuario
+    { const cur=$('ent-name').value; if(!cur || cur==='Municipio tipo (ejemplo)' || cur===nombreAuto){ nombreAuto=f.name.replace(/\.json$/i,''); $('ent-name').value=nombreAuto; } }
     render(); status('Diagnóstico cargado.');
   }catch(e){ status('El fichero no es un diagnóstico MISC2-EL válido.'); }
   ev.target.value='';
