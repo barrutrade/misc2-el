@@ -144,7 +144,7 @@ footer{color:var(--muted);font-size:13px;display:grid;gap:6px;max-width:90ch}
   </section>
 
   <footer>
-    <span>Versión 0.8. Los datos no salen de este navegador: la oferta se guarda en él y el diagnóstico solo se lee para calcular la matriz (requisito R08).</span>
+    <span>Versión 0.9. Los datos no salen de este navegador: la oferta se guarda en él y el diagnóstico solo se lee para calcular la matriz (requisito R08).</span>
   </footer>
 </div>
 
@@ -238,12 +238,13 @@ function ofertaEjemplo(){ const o={}; for(const s in SVC) o[s]={dx:DX_EJEMPLO.in
 // Fase 1 (reglas D1 a D4) sobre las respuestas validadas. Sin respuesta = 0.
 function diagnostico(A){
   const val = q => A[q.id] ?? 0;
-  const T = A.C6===1?2 : A.C6===2?3 : 1;                         // D2
+  const Tmin = A.C6===1?2 : A.C6===2?3 : 1;                      // D2: mínimo según la categoría ENS
+  const T = Math.max(Tmin, A.OBJ ? A.OBJ+1 : 0);                  // C1: objetivo superior fijado por la entidad, nunca inferior
   const gaps = Q.filter(q=>val(q)<T).map(q=>({q, d:T-val(q)}));
   const g0 = gaps.filter(x=>x.q.f0);
   const g = gaps.filter(x=>!x.q.f0).sort((a,b)=>(b.q.ig1-a.q.ig1)||(b.d-a.d)||(FRANK[a.q.f]-FRANK[b.q.f])||(a.q.i-b.q.i)); // D3
   const c2 = A.C2;
-  return {T, g0, g, n:gaps.length,
+  return {T, Tmin, g0, g, n:gaps.length,
     perfil: c2===undefined ? null : PERFIL[c2], externa: c2===1, compartido: c2===2,
     red: A.C3===0, sinRed: A.C3===1, adhesion: A.C4, poblacion: A.C1, categoria: A.C6};
 }
@@ -254,7 +255,6 @@ function diagnostico(A){
 function prestador(s, D, oferta){
   if(s==='S-RS-02') return {g:'cert', t:'El CERT competente dirige', n:'COCS-EELL y entidad supramunicipal en apoyo (A3)'};
   if(s==='S-DE-04') return {g:'cert', t:'CCN-CERT y agencia o CERT autonómico', n:'La entidad supramunicipal difunde los avisos'};
-  if(s==='S-PR-06' && D.sinRed) return {g:'cocs', t:'COCS-EELL', n:'Sin red provincial: perímetro en la propia entidad (A5)'};
   const o = oferta[s] || {};
   const acum = ACUMULABLES.includes(s);
   const tras = D.adhesion===0 ? 'Tras la adhesión al COCS-EELL (A5)' : '';
@@ -262,11 +262,18 @@ function prestador(s, D, oferta){
     return n.length ? 'Acumulable: también lo presta '+n.join(' y ') : ''; };
   const j = (...x) => x.filter(Boolean).join('. ');
   const cert = (s==='S-GV-04' && (D.categoria===1||D.categoria===2)) ? 'La agencia certifica la conformidad (categoría media o alta)' : '';
+  // A5 antes que A2: sin red provincial, el perímetro solo puede prestarse en la propia entidad; se elige entre quienes lo ofrecen así.
+  if(s==='S-PR-06' && D.sinRed){
+    const loc='Sin red provincial: perímetro en la propia entidad (A5)';
+    if(o.cocs) return {g:'cocs', t:'COCS-EELL', n:j(loc,tras)};
+    if(o.ag) return {g:'cert', t:'Agencia o CERT autonómico', n:loc};
+    return {g:'dx', t:'Entidad supramunicipal', n:'Sin red provincial y nadie ofrece el perímetro en la entidad: lo cubre o lo planifica (A5)', planifica:true};
+  }
   if(o.dx && o.cocs && !acum) return {g:'dx', t:'Entidad supramunicipal', n:j('Ya lo presta; se reconsidera cuando vence el contrato del servicio propio',cert)};
   if(o.dx) return {g:'dx', t:'Entidad supramunicipal', n:j('Ya lo presta',otros('dx'),cert)};
   if(o.cocs) return {g:'cocs', t:'COCS-EELL', n:j(tras,otros('cocs'),(tras&&acum&&o.ag)?(s==='S-ID-02'?'Mientras tanto, la agencia ya aporta su escáner':'Mientras tanto, la agencia ya lo presta'):'',cert)};
   if(o.ag) return {g:'cert', t:'Agencia o CERT autonómico', n:j('Lo ofrece la agencia',cert)};
-  return {g:'dx', t:'Entidad supramunicipal', n:j('No lo ofrece nadie: lo cubre o lo planifica',cert)};
+  return {g:'dx', t:'Entidad supramunicipal', n:j('No lo ofrece nadie: lo cubre o lo planifica',cert), planifica:true};
 }
 // Regla A4: quién opera, según el perfil.
 function operacion(s, D){
@@ -312,8 +319,8 @@ function roles(s, D, oferta){
     c.ent={r:'colabora',t:'Recibe y actúa'}; return c;
   }
   if(P.g==='dx'){
-    let t = o.dx ? 'Presta (ya lo presta)' : 'Presta (no lo ofrece nadie más)';
-    if(s==='S-PR-06') t='Presta sobre la red provincial';
+    let t = P.planifica ? 'Lo cubre o lo planifica (sin oferta)' : 'Presta (ya lo presta)';
+    if(s==='S-PR-06' && !P.planifica) t='Presta sobre la red provincial';
     c.dx={r:'presta',t}; if(o.cocs) c.cocs={r:'alt',t:'Alternativa'};
     if(o.ag) c.cert={r:'alt',t:'Alternativa'};
   } else if(P.g==='cocs'){
@@ -324,7 +331,7 @@ function roles(s, D, oferta){
     else if(o.dx) c.dx={r:'alt',t:'Alternativa'};
     if(o.ag) c.cert={r:'alt',t:'Alternativa'};
   } else if(P.g==='cert'){
-    c.cert={r:'presta',t:'Presta'};
+    c.cert={r:'presta',t:(s==='S-PR-06' && D.sinRed)?'Presta en la entidad (sin red provincial)':'Presta'};
     if(o.dx) c.dx={r:'alt',t:'Alternativa'};
   }
   if(acum){ // acumulable: todos los que lo ofrecen lo prestan
@@ -437,9 +444,9 @@ $('ent-name').addEventListener('input',()=>{ try{ localStorage.setItem(KN,$('ent
 function estadoValidacion(){
   if(origen==='ejemplo') return {txt:'Ejemplo: se considera que la validación confirma todas sus respuestas.', ok:true};
   const nv=Q.filter(q=>V&&V[q.id]&&V[q.id].ok).length;
-  const pend=Q.filter(q=>{ const v=V&&V[q.id]; return v&&v.ok&&(A[q.id]??0)>=2&&!(v.ev||'').trim(); }).length;
+  const pend=Q.filter(q=>{ const v=V&&V[q.id]; return v&&v.ok&&(A[q.id]===undefined || (A[q.id]>=2&&!(v.ev||'').trim())); }).length;
   if(nv===Q.length && !pend) return {txt:`Diagnóstico validado: ${nv}/${Q.length} preguntas validadas.`, ok:true};
-  return {txt:`Atención: diagnóstico no validado (${nv}/${Q.length} preguntas validadas${pend?`, ${pend} sin evidencia`:''}). La matriz es provisional hasta completar la validación.`, ok:false};
+  return {txt:`Atención: diagnóstico no validado (${nv}/${Q.length} preguntas validadas${pend?`, ${pend} sin respuesta o sin evidencia`:''}). La matriz es provisional hasta completar la validación.`, ok:false};
 }
 
 let ULTIMA=null;
@@ -453,7 +460,7 @@ function render(){
   const ad=['No adherida','Adherida a servicios de protección','Adherida a detección y respuesta'][D.adhesion] ?? 'Sin responder';
   let h=`<div class="vstate ${vs.ok?'done':''}">${esc(vs.txt)}</div>
   <div class="chips">
-    <span class="chip">Nivel exigido: <b>MIL${D.T}</b> (categoría ENS ${cat})</span>
+    <span class="chip">Nivel exigido: <b>MIL${D.T}</b> (${D.T>D.Tmin?`fijado por la entidad; mínimo de su categoría ENS, MIL${D.Tmin}`:`categoría ENS ${cat}`})</span>
     <span class="chip">Brechas: <b>${D.n}</b></span>
     <span class="chip">Perfil: <b>${D.perfil?D.perfil.k+' · '+D.perfil.n:'sin responder'}</b></span>
     <span class="chip">Red provincial: <b>${D.red?'sí':D.sinRed?'no':'sin responder'}</b></span>
