@@ -69,6 +69,7 @@ Las dos aplicaciones funcionan solo en el navegador de quien las usa: las respue
 | Matriz | 0.9 | 28/12/2026 | Aplica el objetivo superior fijado por la entidad (C1); el perímetro sin red provincial se asigna entre quienes lo ofrecen en la entidad (A5 antes que A2); los servicios sin oferta se marcan «Lo cubre o lo planifica»; una respuesta vacía no cuenta como validada. |
 | Matriz | 0.10 | 28/12/2026 | Al importar otra entidad, el nombre se actualiza si lo había puesto la aplicación (no si lo escribió el usuario), y el CSV sale con el nombre correcto. |
 | Matriz | 0.11 | 29/12/2026 | El bastionado (S-PR-01) y la gestión de parches (S-PR-02) salen de la oferta del COCS-EELL, que no los presta: la entidad supramunicipal los cubre o los planifica y el COCS-EELL aparece como apoyo a la remediación (PRE.8), como en el Anexo C del TFM. |
+| Matriz | 0.12 | 29/12/2026 | Las casillas del COCS-EELL en el bastionado y la gestión de parches quedan desactivadas («Solo apoyo (PRE.8)»), y una oferta guardada o importada de versiones anteriores se corrige al cargarla, sin tocar el resto. |
 
 ## Licencia
 
