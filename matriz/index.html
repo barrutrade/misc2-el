@@ -144,7 +144,7 @@ footer{color:var(--muted);font-size:13px;display:grid;gap:6px;max-width:90ch}
   </section>
 
   <footer>
-    <span>Versión 0.11. Los datos no salen de este navegador: la oferta se guarda en él y el diagnóstico solo se lee para calcular la matriz (requisito R08).</span>
+    <span>Versión 0.12. Los datos no salen de este navegador: la oferta se guarda en él y el diagnóstico solo se lee para calcular la matriz (requisito R08).</span>
   </footer>
 </div>
 
@@ -182,6 +182,9 @@ const COCS_CATALOGO = ['S-GV-04','S-ID-02','S-ID-03','S-PR-03','S-PR-06','S-PR-0
 // Oferta del ejemplo: la diputación presta hoy cuatro servicios propios (capítulo 6).
 const DX_EJEMPLO = ['S-GV-01','S-ID-01','S-PR-03','S-PR-06'];
 // Oferta del ejemplo de la agencia o CERT autonómico (además de dirigir los incidentes graves y certificar el ENS).
+// El COCS-EELL no presta el bastionado ni los parches: solo da apoyo a la remediación (PRE.8). Anexo C.
+const COCS_SOLO_APOYO = ['S-PR-01','S-PR-02'];
+function normalizarOferta(o){ for(const s of COCS_SOLO_APOYO) if(o&&o[s]) o[s]={...o[s],cocs:false}; return o; }
 const AG_EJEMPLO = ['S-PR-08','S-ID-02','S-RS-01','S-DE-04'];
 // Servicios acumulables: los prestan todos los que los ofrecen; la entidad supramunicipal coordina el calendario. El resto son exclusivos.
 const ACUMULABLES = ['S-PR-08','S-DE-04','S-RS-01','S-ID-02'];
@@ -253,6 +256,7 @@ function diagnostico(A){
 // Servicio exclusivo: un solo prestador, en este orden: entidad supramunicipal, COCS-EELL, agencia; si no lo ofrece nadie, la entidad supramunicipal.
 // Servicio acumulable: prestador principal por el mismo orden, y lo prestan también los demás que lo ofrecen.
 function prestador(s, D, oferta){
+  oferta = COCS_SOLO_APOYO.includes(s) ? {...oferta, [s]:{...(oferta[s]||{}), cocs:false}} : oferta;
   if(s==='S-RS-02') return {g:'cert', t:'El CERT competente dirige', n:'COCS-EELL y entidad supramunicipal en apoyo (A3)'};
   if(s==='S-DE-04') return {g:'cert', t:'CCN-CERT y agencia o CERT autonómico', n:'La entidad supramunicipal difunde los avisos'};
   const o = oferta[s] || {};
@@ -297,6 +301,7 @@ function cuando(s){
 // Graella de la matriz (Figura 8): papel de cada actor en cada servicio.
 // r: 'presta' (presta u opera), 'dirige', 'colabora' (colabora o apoya), 'alt' (alternativa), '' (sin papel).
 function roles(s, D, oferta){
+  oferta = COCS_SOLO_APOYO.includes(s) ? {...oferta, [s]:{...(oferta[s]||{}), cocs:false}} : oferta;
   const o = oferta[s] || {};
   const acum = ACUMULABLES.includes(s);
   const P = prestador(s, D, oferta);
@@ -384,7 +389,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const KO='misc2el-matriz-oferta-v03', KN='misc2el-matriz-entidad';
 const EJEMPLO = {GV1:2,GV2:1,GV3:0,GV4:1,GV5:0,GV6:1,ID1:1,ID2:0,ID3:0,ID4:2,ID5:0,ID6:1,PR1:1,PR2:1,PR3:2,PR4:1,PR5:0,PR6:2,PR7:2,PR8:1,DE1:1,DE2:2,DE3:1,DE4:2,DE5:0,RS1:1,RS2:1,RS3:1,RS4:2,RS5:0,RC1:2,RC2:0,RC3:0,RC4:0,RC5:0,C1:1,C2:1,C3:0,C4:1,C5:1,C6:0};
-let OFERTA = cargarOferta() || ofertaEjemplo();
+let OFERTA = normalizarOferta(cargarOferta() || ofertaEjemplo());
 let A = null, V = null, origen = '';
 
 function cargarOferta(){ try{ const o=JSON.parse(localStorage.getItem(KO)||'null'); return o&&typeof o==='object'?o:null; }catch(e){ return null; } }
@@ -403,7 +408,7 @@ function pintarOferta(){
   for(const [s,n] of Object.entries(SVC)){
     const f=s.slice(2,4); if(f!==fn){ fn=f; h+=`<tr class="fn-head"><td colspan="4">${f} · ${FUNCS[f]}</td></tr>`; }
     const o=OFERTA[s]||{};
-    h+=`<tr><td><code>${s}</code> ${esc(n)}${ACUMULABLES.includes(s)?' <small>(acumulable)</small>':''}</td><td class="c"><input type="checkbox" data-s="${s}" data-k="dx" ${o.dx?'checked':''} aria-label="${s}: la entidad supramunicipal ya lo presta"></td><td class="c"><input type="checkbox" data-s="${s}" data-k="cocs" ${o.cocs?'checked':''} aria-label="${s}: el COCS-EELL lo ofrece"></td><td class="c"><input type="checkbox" data-s="${s}" data-k="ag" ${o.ag?'checked':''} aria-label="${s}: la agencia o CERT autonómico lo ofrece"></td></tr>`;
+    h+=`<tr><td><code>${s}</code> ${esc(n)}${ACUMULABLES.includes(s)?' <small>(acumulable)</small>':''}</td><td class="c"><input type="checkbox" data-s="${s}" data-k="dx" ${o.dx?'checked':''} aria-label="${s}: la entidad supramunicipal ya lo presta"></td><td class="c">${COCS_SOLO_APOYO.includes(s)?`<input type="checkbox" disabled aria-label="${s}: el COCS-EELL no lo presta; da apoyo a la remediación (PRE.8)" title="El COCS-EELL no lo presta: da apoyo a la remediación (PRE.8)"><br><small>Solo apoyo (PRE.8)</small>`:`<input type="checkbox" data-s="${s}" data-k="cocs" ${o.cocs?'checked':''} aria-label="${s}: el COCS-EELL lo ofrece">`}</td><td class="c"><input type="checkbox" data-s="${s}" data-k="ag" ${o.ag?'checked':''} aria-label="${s}: la agencia o CERT autonómico lo ofrece"></td></tr>`;
   }
   $('offer-table').innerHTML=h;
   const ndx=Object.values(OFERTA).filter(o=>o.dx).length, nc=Object.values(OFERTA).filter(o=>o.cocs).length, na=Object.values(OFERTA).filter(o=>o.ag).length;
@@ -420,7 +425,7 @@ $('file-offer').addEventListener('change',async ev=>{
   const f=ev.target.files[0]; if(!f) return;
   try{ const d=JSON.parse(await f.text()); if(!d||d.formato!=='misc2el-oferta'||typeof d.oferta!=='object') throw 0;
     const o={}; for(const s in SVC){ const x=d.oferta[s]||{}; o[s]={dx:!!x.dx,cocs:!!x.cocs,ag:!!x.ag}; }
-    OFERTA=o; guardarOferta(); pintarOferta(); render(); $('offer-sum').textContent+=' (cargada)';
+    OFERTA=normalizarOferta(o); guardarOferta(); pintarOferta(); render(); $('offer-sum').textContent+=' (cargada)';
   }catch(e){ $('offer-sum').textContent='El fichero no es una oferta MISC2-EL válida.'; }
   ev.target.value='';
 });
