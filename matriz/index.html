@@ -144,7 +144,7 @@ footer{color:var(--muted);font-size:13px;display:grid;gap:6px;max-width:90ch}
   </section>
 
   <footer>
-    <span>Versión 0.10. Los datos no salen de este navegador: la oferta se guarda en él y el diagnóstico solo se lee para calcular la matriz (requisito R08).</span>
+    <span>Versión 0.11. Los datos no salen de este navegador: la oferta se guarda en él y el diagnóstico solo se lee para calcular la matriz (requisito R08).</span>
   </footer>
 </div>
 
@@ -178,7 +178,7 @@ const SVC = {
  'S-RC-03':'Gestión de crisis y comunicación'
 };
 // Servicios del COCS-EELL según su catálogo (Anexo C). S-GV-03 no: ASE.2 es asesoramiento jurídico a demanda.
-const COCS_CATALOGO = ['S-GV-04','S-ID-02','S-ID-03','S-PR-01','S-PR-02','S-PR-03','S-PR-06','S-PR-07','S-PR-08','S-DE-01','S-DE-02','S-DE-03','S-RS-01','S-RS-02','S-RC-03'];
+const COCS_CATALOGO = ['S-GV-04','S-ID-02','S-ID-03','S-PR-03','S-PR-06','S-PR-07','S-PR-08','S-DE-01','S-DE-02','S-DE-03','S-RS-01','S-RS-02','S-RC-03'];
 // Oferta del ejemplo: la diputación presta hoy cuatro servicios propios (capítulo 6).
 const DX_EJEMPLO = ['S-GV-01','S-ID-01','S-PR-03','S-PR-06'];
 // Oferta del ejemplo de la agencia o CERT autonómico (además de dirigir los incidentes graves y certificar el ENS).
@@ -341,6 +341,8 @@ function roles(s, D, oferta){
   }
   if(s==='S-RS-01') c.cert = (o.ag && P.g!=='cert') ? {r:'presta',t:'Recibe la notificación y apoya (acumulable)'} : (c.cert.r==='presta' ? {r:'presta',t:'Recibe la notificación y apoya'} : {r:'colabora',t:'Recibe la notificación'});
   if(s==='S-GV-04' && (D.categoria===1||D.categoria===2)) c.cert={r:'colabora',t:'Certifica la conformidad'};
+  // Bastionado y parches: el COCS-EELL no los presta; da apoyo a la remediación (PRE.8). Anexo C.
+  if(s==='S-PR-01'||s==='S-PR-02') c.cocs={r:'colabora',t:'Apoya la remediación (PRE.8)'+(D.adhesion===0?', tras la adhesión':'')};
   c.ent = ent();
   if(perfil==='D' && c.ent.r==='presta'){ for(const k of ['dx','cocs']) if(c[k].r==='presta') c[k]={r:'colabora',t:'Apoya (servicio especializado)'}; }
   if((perfil==='A'||perfil==='B') && ['S-PR-03','S-PR-07'].includes(s)) c.ent={r:'colabora',t:'Permite la instalación'};
