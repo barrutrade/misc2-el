@@ -36,7 +36,7 @@ También es una página HTML autocontenida, que funciona descargando `matriz/ind
 
 1. **Oferta de servicios en el territorio.** Se indica una sola vez qué servicios del catálogo presta ya la entidad supramunicipal, cuáles ofrece el COCS-EELL y cuáles ofrece la agencia o CERT autonómico. La oferta se puede descargar y volver a cargar.
 2. **Diagnóstico validado.** Se carga el fichero descargado del cuestionario. Si no está completamente validado, la aplicación avisa de que la matriz es provisional.
-3. **Matriz.** Muestra la matriz de complementariedad como en la Figura 8 del TFM: una fila por servicio y una columna por actor (entidad supramunicipal, COCS-EELL, agencia autonómica o CCN-CERT y entidad local), con el papel de cada uno (presta u opera, dirige, colabora o apoya, alternativa). Bajo cada servicio indica las brechas que cubre, su prioridad y su lugar en el despliegue. Aparte muestra la base común que reciben todas las entidades y, debajo, el detalle de la asignación. Se puede descargar en CSV (Excel) o imprimir en PDF.
+3. **Matriz.** Muestra la matriz de complementariedad como en las Figuras 9 y 14 del TFM: una fila por servicio y una columna por actor (entidad supramunicipal, COCS-EELL, agencia autonómica o CCN-CERT y entidad local), con el papel de cada uno (presta u opera, dirige, colabora o apoya, alternativa). Bajo cada servicio indica las brechas que cubre, su prioridad y su lugar en el despliegue. Aparte muestra la base común que reciben todas las entidades y, debajo, el detalle de la asignación. Se puede descargar en CSV (Excel) o imprimir en PDF.
 
 - El cálculo aplica las reglas A1 a A5 del TFM (apartado 5.4 y Anexo D) y el lugar de cada servicio en el despliegue: etapas y campañas de la lista común (reglas P1 a P3). Las reglas están agrupadas y comentadas en el código, en el bloque `core`, separado de la interfaz.
 - El prestador se decide con la oferta vigente en el territorio, no con los prestadores posibles del catálogo. En los servicios exclusivos hay un solo prestador (por orden: entidad supramunicipal, COCS-EELL, agencia); los acumulables (concienciación, avisos, gestión de incidentes y análisis de vulnerabilidades) los prestan todos los que los ofrecen.
@@ -68,6 +68,7 @@ Las dos aplicaciones funcionan solo en el navegador de quien las usa: las respue
 | Cuestionario | 0.11 | 28/12/2026 | Una respuesta modificada pierde su validación y debe volver a validarse. |
 | Matriz | 0.9 | 28/12/2026 | Aplica el objetivo superior fijado por la entidad (C1); el perímetro sin red provincial se asigna entre quienes lo ofrecen en la entidad (A5 antes que A2); los servicios sin oferta se marcan «Lo cubre o lo planifica»; una respuesta vacía no cuenta como validada. |
 | Matriz | 0.10 | 28/12/2026 | Al importar otra entidad, el nombre se actualiza si lo había puesto la aplicación (no si lo escribió el usuario), y el CSV sale con el nombre correcto. |
+| Matriz | 0.11 | 29/12/2026 | El bastionado (S-PR-01) y la gestión de parches (S-PR-02) salen de la oferta del COCS-EELL, que no los presta: la entidad supramunicipal los cubre o los planifica y el COCS-EELL aparece como apoyo a la remediación (PRE.8), como en el Anexo C del TFM. |
 
 ## Licencia
 
